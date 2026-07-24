@@ -11,6 +11,8 @@ PDMはフォルダ構成を規定しません。文書の配置ではなく、�
 - 更新条件と保存すべき履歴を定義する
 - 文書間の依存・参照・置換関係を追跡する
 - 人間とAIが同じ規則で文書を扱えるようにする
+- 並行するエージェントが同一の文書グラフを安全に更新できるようにする
+- 不整合、更新漏れ、分類不能な文書を検出し、修復可能にする
 - 既存プロジェクトへ段階的に導入できるようにする
 
 ## Non-goals
@@ -30,10 +32,40 @@ PDMはフォルダ構成を規定しません。文書の配置ではなく、�
 - `Lifecycle`
 - `Relation`
 - `Validation`
+- `Audit`
+- `Repair`
 - `Profile`
 
-## Repository structure
+## Executable specification
+
+PDMの仕様は、人間向けMarkdownと機械向け定義の組み合わせです。
+
+- `spec/core/document-model.md` — 文書の識別、型解決、状態、関係、並行更新
+- `spec/core/document-type-definition.md` — 新しい文書型を実装するための規則
+- `spec/naming.md` — ID、slug、文書名、ファイル名の命名規則
+- `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
+- `registry/document-types.yml` — 型、ライフサイクル、relationの機械判読可能なレジストリ
+- `schemas/document.schema.json` — 文書metadataのJSON Schema
+- `spec/document-types/` — 文書型群の人間向け解説
+
+## Design principle
+
+文書はファイルではなく、**不変IDを持つ型付きノード**として扱います。ファイルパスは保存場所、relationは意味上の接続、statusとlifecycle historyは時間上の状態です。
+
+未知の文書やrelationは削除・無視せず、`provisional.unknown` と候補relationとして保持し、監査対象にします。
+
+## Planned implementation surface
+
+A conforming toolchain is expected to support:
 
 ```text
-spec/
-  document
+pdm validate
+pdm inspect <document>
+pdm list --type <type>
+pdm audit
+pdm repair --safe
+pdm classify <document>
+pdm relations suggest <document>
+```
+
+Orchestrateはこの共通モデルを読み、プロジェクト横断の文書探索、依存関係把握、並行開発時の競合検出、更新要求の生成に利用します。
