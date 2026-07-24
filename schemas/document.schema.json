@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://period-labs.github.io/project-documentation-model/schemas/document.schema.json",
+  "title": "PDM Document Metadata",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "pdm_version",
+    "id",
+    "name",
+    "slug",
+    "type",
+    "status",
+    "created_at",
+    "updated_at",
+    "owners",
+    "relations"
+  ],
+  "properties": {
+    "pdm_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "id": {"$ref": "#/$defs/identifier"},
+    "name": {"type": "string", "minLength": 1},
+    "slug": {"$ref": "#/$defs/identifier"},
+    "type": {"type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"},
+    "status": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date"},
+    "updated_at": {"type": "string", "format": "date"},
+    "owners": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "scope": {"type": "string"},
+    "source_revision": {"type": "string"},
+    "relations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/relation"}
+    },
+    "provisional": {
+      "type": "object",
+      "required": ["reason", "discovered_at"],
+      "properties": {
+        "proposed_type": {"type": "string"},
+        "reason": {"type": "string", "minLength": 1},
+        "discovered_by": {"type": "string"},
+        "discovered_at": {"type": "string", "format": "date"}
+      }
+    },
+    "relation_candidates": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/relationCandidate"}
+    },
+    "lifecycle_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "at"],
+        "properties": {
+          "from": {"type": ["string", "null"]},
+          "to": {"type": "string"},
+          "at": {"type": "string", "format": "date-time"},
+          "by": {"type": "string"},
+          "reason": {"type": "string"},
+          "source_revision": {"type": "string"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "provisional.unknown"}}},
+      "then": {"required": ["provisional"]}
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "relation": {
+      "type": "object",
+      "required": ["type", "target"],
+      "properties": {
+        "type": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "target": {"$ref": "#/$defs/identifier"},
+        "scope": {"type": "string"},
+        "partial": {"type": "boolean", "default": false},
+        "evidence": {"type": "string"}
+      }
+    },
+    "relationCandidate": {
+      "type": "object",
+      "required": ["type", "target", "confidence", "evidence"],
+      "properties": {
+        "type": {"type": "string"},
+        "target": {"$ref": "#/$defs/identifier"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
