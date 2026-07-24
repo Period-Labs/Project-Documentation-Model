@@ -1,0 +1,61 @@
+# Naming Rules
+
+## Principles
+
+Document identity and file naming are separate concerns.
+
+- `id` is immutable, machine-facing and independent of location.
+- `name` is the human-readable title.
+- `slug` is a stable readable key.
+- the file name is a replaceable storage label derived from the type rule.
+
+## Character rules
+
+`id` and `slug` MUST:
+
+- use lowercase ASCII letters, digits and hyphens;
+- start with a letter or digit;
+- not contain consecutive hyphens;
+- not encode mutable state, owner, date or directory;
+- be unique within the documentation graph.
+
+## File names
+
+The default pattern is:
+
+```text
+{subject}-{document-role}.md
+```
+
+Examples:
+
+```text
+deployment-plan.md
+staging-deployment-runbook.md
+worker-cancellation-history-spec.md
+project-documentation-model-roadmap.md
+```
+
+Dates MAY be used only when the type is inherently chronological, such as decisions, reports, meeting records or release notes.
+
+```text
+2026-07-24-document-model-decision.md
+2026-q3-operating-review.md
+```
+
+Status words such as `draft`, `active`, `old`, `new`, `final`, `latest` and `superseded` MUST NOT be placed in the file name. Status belongs in metadata.
+
+Sequence numbers MAY be used only where order is part of the domain, not as an identity substitute.
+
+## Collision handling
+
+When two documents would receive the same file name:
+
+1. retain both immutable IDs;
+2. add the smallest meaningful subject qualifier;
+3. do not append arbitrary numbers unless the type explicitly permits sequences;
+4. emit a naming collision warning until resolved.
+
+## Renaming
+
+Renaming a file MUST NOT change `id`, relation targets or lifecycle history. Tools SHOULD update path indexes automatically.
