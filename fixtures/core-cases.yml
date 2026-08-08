@@ -1,0 +1,156 @@
+pdm_version: "0.1"
+fixture_version: "0.1.0"
+
+cases:
+  - id: valid-active-specification
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: payment-routing-spec
+        name: Payment Routing Specification
+        slug: payment-routing-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: valid-backlog-item-promotion
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: project-backlog
+        name: Project Backlog
+        slug: project-backlog
+        type: planning.backlog
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: promoted_to
+            target: v0-1-release-plan
+            source_item: test-image-join-matrix
+        items:
+          - item_id: test-image-join-matrix
+            status: promoted
+            summary: Add image join matrix tests
+      - pdm_version: "0.1"
+        id: v0-1-release-plan
+        name: v0.1 Release Plan
+        slug: v0-1-release-plan
+        type: planning.release-plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: promoted_from
+            target: project-backlog
+            target_item: test-image-join-matrix
+
+  - id: invalid-backlog-document-uses-item-state
+    expect: invalid
+    findings: [PDM-LIFECYCLE-DOCUMENT-ITEM-MIXED]
+    documents:
+      - pdm_version: "0.1"
+        id: project-backlog
+        name: Project Backlog
+        slug: project-backlog
+        type: planning.backlog
+        status: accepted
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: invalid-supersession-missing-inverse
+    expect: invalid
+    findings: [PDM-SUPERSESSION-INVERSE-MISSING]
+    documents:
+      - pdm_version: "0.1"
+        id: current-spec
+        name: Current Specification
+        slug: current-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: supersedes
+            target: old-spec
+      - pdm_version: "0.1"
+        id: old-spec
+        name: Old Specification
+        slug: old-spec
+        type: specification.core
+        status: superseded
+        created_at: 2026-07-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: invalid-supersession-cycle
+    expect: invalid
+    findings: [PDM-SUPERSESSION-CYCLE]
+    documents:
+      - pdm_version: "0.1"
+        id: spec-a
+        name: Specification A
+        slug: spec-a
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: [{type: supersedes, target: spec-b}]
+      - pdm_version: "0.1"
+        id: spec-b
+        name: Specification B
+        slug: spec-b
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: [{type: supersedes, target: spec-a}]
+
+  - id: warning-provisional-unknown
+    expect: warning
+    findings: [PDM-CLASSIFICATION-UNRESOLVED]
+    documents:
+      - pdm_version: "0.1"
+        id: strange-new-document
+        name: Strange New Document
+        slug: strange-new-document
+        type: provisional.unknown
+        status: active
+        created_at: 2026-08-08
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+        provisional:
+          proposed_type: deployment-check
+          reason: No registered type describes the document yet.
+          discovered_by: orchestrate
+          discovered_at: 2026-08-08
+
+  - id: stale-active-document
+    expect: warning
+    findings: [PDM-HEALTH-STALE]
+    computed:
+      document: deployment-runbook
+      lifecycle_status: active
+      health: stale
+      reason: dependency-changed-after-last-review
+
+  - id: revision-conflict
+    expect: invalid
+    findings: [PDM-CONCURRENCY-SOURCE-REVISION-CHANGED]
+    execution_context:
+      document: release-plan
+      read_revision: abc123
+      current_revision: def456
+      write_attempt: true
