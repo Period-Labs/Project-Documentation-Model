@@ -1,15 +1,14 @@
 pdm_version: "0.1"
-registry_version: "0.1.0"
+registry_version: "0.1.1"
 
 lifecycles:
   knowledge:
-    states: [draft, active, stale, deprecated, superseded, archived]
+    states: [draft, active, deprecated, superseded, archived]
     initial: draft
     terminal: [archived]
     transitions:
       draft: [active, archived]
-      active: [stale, deprecated, superseded, archived]
-      stale: [active, deprecated, superseded, archived]
+      active: [deprecated, superseded, archived]
       deprecated: [superseded, archived]
       superseded: [archived]
   planning:
@@ -24,7 +23,7 @@ lifecycles:
       completed: [archived]
       cancelled: [archived]
       superseded: [archived]
-  backlog:
+  backlog_item:
     states: [candidate, accepted, scheduled, promoted, rejected, completed, archived]
     initial: candidate
     terminal: [rejected, completed, archived]
@@ -35,6 +34,11 @@ lifecycles:
       promoted: [completed, archived]
       rejected: [archived]
       completed: [archived]
+
+health:
+  states: [healthy, possibly_stale, stale, invalid]
+  computed: true
+  source: spec/core/health-and-staleness.md
 
 relation_types:
   depends_on:
@@ -61,8 +65,6 @@ relation_types:
     inverse: promoted_to
   promoted_to:
     inverse: promoted_from
-    lifecycle_effect:
-      source_status: promoted
   informs:
     inverse: informed_by
   informed_by:
@@ -193,12 +195,14 @@ document_types:
     repair: {strategies: [mark-stale, propose-update, propose-supersession]}
 
   planning.backlog:
-    version: "0.1.0"
+    version: "0.1.1"
     title: Backlog
-    summary: Collects candidate work without guaranteeing implementation.
+    summary: Maintains a living collection of candidate work without guaranteeing implementation.
     kind: planning
     stability: stable
-    lifecycle: backlog
+    lifecycle: planning
+    item_model: managed
+    item_lifecycle: backlog_item
     cardinality: {scope: many}
     naming: {pattern: "{subject}-backlog.md", subject_required: true}
     sections: {required: [Purpose, Items, Promotion Rules]}
