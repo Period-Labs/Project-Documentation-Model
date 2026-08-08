@@ -1,5 +1,11 @@
 # Naming Rules
 
+## Rationale
+
+Humans should be able to infer a document's subject and role from its name, while machines must not depend on a mutable file path for identity. Naming therefore improves discoverability without becoming the source of truth for relations or lifecycle.
+
+This specification implements **Meaning over location** and **Human and machine parity** from `spec/why-and-principles.md`.
+
 ## Principles
 
 Document identity and file naming are separate concerns.
@@ -35,6 +41,8 @@ staging-deployment-runbook.md
 worker-cancellation-history-spec.md
 project-documentation-model-roadmap.md
 ```
+
+The registered type rule determines the role suffix. Consumers MUST NOT infer the authoritative DocumentType from the filename alone; filename/type mismatches are audit findings, not type-resolution rules.
 
 Dates MAY be used only when the type is inherently chronological, such as decisions, reports, meeting records or release notes.
 
