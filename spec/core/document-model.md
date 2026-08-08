@@ -1,5 +1,11 @@
 # Document Model
 
+## Rationale
+
+PDM needs a stable unit of interpretation that survives file moves, renames, parallel edits and future tooling. Treating a document as only a path or Markdown file makes identity, authority and relations fragile.
+
+This specification implements **Meaning over location**, **Explicit over implicit**, **History over overwrite** and **Revision-aware collaboration** from `spec/why-and-principles.md`.
+
 ## Purpose
 
 PDM represents each project document as a typed, addressable and auditable `Document`.
@@ -45,10 +51,11 @@ provisional:
 
 A provisional document remains readable and indexable, but validation MUST emit a warning until it is classified.
 
-## State
+## Lifecycle state and health
 
-`status` MUST be allowed by the resolved document type. State changes are transitions, not arbitrary replacements.
-Each transition MAY require metadata updates or relation changes.
+`status` MUST be allowed by the resolved document type. State changes are lifecycle transitions, not arbitrary replacements. Each transition MAY require metadata updates or relation changes.
+
+Document health is separate from lifecycle. `healthy`, `possibly_stale`, `stale` and `invalid` are computed audit results and MUST NOT be written into `status` merely to represent freshness. See `spec/core/health-and-staleness.md`.
 
 ## Relations
 
@@ -61,7 +68,9 @@ relations:
     evidence: "Replaced after staging workflow redesign"
 ```
 
-Unknown relation kinds MUST use `provisional_relation` and MUST be surfaced by audit.
+Relations MAY address managed collection items through structured `source_item` and `target_item` fields as defined in `spec/core/collection-item-model.md`.
+
+Unknown relation kinds MUST use the provisional relation mechanism defined by the importer/audit contract and MUST be surfaced by audit rather than silently coerced to a known relation.
 
 ## Content
 
@@ -76,8 +85,9 @@ Parallel agents MUST:
 2. preserve immutable IDs;
 3. update `updated_at`;
 4. append transition evidence rather than silently replacing lifecycle history;
-5. fail or rebase when the source revision changed;
-6. avoid creating a second active document for a singleton role unless the type allows it.
+5. fail, rebase or request review when the source revision changed;
+6. avoid creating a second active document for a singleton role unless the type allows it;
+7. validate item-level revisions when modifying managed collection entries.
 
 ## Minimum validation classes
 
@@ -85,9 +95,11 @@ Parallel agents MUST:
 - unique identity;
 - registered type or explicit provisional type;
 - valid lifecycle transition;
+- computed health and stale-update-trigger detection;
 - resolvable relation targets;
 - relation cardinality and inverse consistency;
-- stale update trigger detection;
+- managed item identity and item lifecycle consistency;
 - naming compliance;
 - singleton conflicts;
-- supersession-chain integrity.
+- supersession-chain integrity;
+- source revision conflict detection.
