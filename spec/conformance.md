@@ -1,0 +1,110 @@
+# PDM Core Conformance
+
+## Rationale
+
+A specification is not operationally stable if different implementations can accept contradictory graph states while each claims compliance. PDM Core therefore defines conformance in terms of observable validation and audit behavior, not only file formats.
+
+## Conformance levels
+
+### Reader
+
+A conforming Reader MUST:
+
+- parse the PDM metadata envelope;
+- resolve registered document types and lifecycles;
+- preserve unknown fields it does not understand;
+- distinguish lifecycle status from computed health;
+- expose accepted relations separately from candidate relations;
+- preserve managed collection item addresses.
+
+### Validator
+
+A conforming Validator MUST additionally:
+
+- validate document metadata against `schemas/document.schema.json`;
+- validate the registry against `schemas/registry.schema.json`;
+- verify type-to-lifecycle references;
+- verify lifecycle initial, terminal and transition states exist;
+- verify inverse relation registrations are coherent;
+- verify each document status belongs to its document lifecycle;
+- verify managed item statuses belong to their item lifecycle;
+- enforce document ID uniqueness and relation target resolution.
+
+### Auditor
+
+A conforming Auditor MUST additionally detect the Core graph findings defined below and reproduce the expectations in `fixtures/core-cases.yml`.
+
+### Repairer
+
+A conforming Repairer MUST additionally respect `spec/audit-and-repair.md`: automatic repair is limited to deterministic, reversible metadata changes and MUST NOT rewrite substantive body content or delete history.
+
+## Core finding codes
+
+Finding codes are stable machine-facing identifiers. Message wording MAY change without changing the code.
+
+- `PDM-SCHEMA-DOCUMENT-INVALID` — document envelope violates the document schema.
+- `PDM-SCHEMA-REGISTRY-INVALID` — registry violates the registry schema.
+- `PDM-IDENTITY-DUPLICATE` — duplicate document ID exists in one documentation graph.
+- `PDM-TYPE-UNKNOWN` — a non-provisional document refers to an unregistered type.
+- `PDM-CLASSIFICATION-UNRESOLVED` — `provisional.unknown` remains unresolved.
+- `PDM-RELATION-TARGET-MISSING` — authoritative relation target cannot be resolved.
+- `PDM-RELATION-INVERSE-MISSING` — a relation requiring inverse consistency lacks the inverse edge.
+- `PDM-SUPERSESSION-INVERSE-MISSING` — a supersession chain specifically lacks `superseded_by` / `supersedes` symmetry.
+- `PDM-SUPERSESSION-CYCLE` — supersession edges form a cycle.
+- `PDM-LIFECYCLE-INVALID-STATE` — status does not belong to the resolved lifecycle.
+- `PDM-LIFECYCLE-INVALID-TRANSITION` — recorded transition is not allowed.
+- `PDM-LIFECYCLE-DOCUMENT-ITEM-MIXED` — a managed collection document uses an item lifecycle state as the document state or vice versa.
+- `PDM-PROMOTION-INVERSE-MISSING` — structured promotion lacks the corresponding inverse relation.
+- `PDM-PROMOTION-DUPLICATE-ACTIVE` — one item has multiple incompatible active promotions.
+- `PDM-PROMOTION-ITEM-MISSING` — promotion references a managed item that cannot be resolved.
+- `PDM-HEALTH-POSSIBLY-STALE` — evidence indicates review may be required.
+- `PDM-HEALTH-STALE` — deterministic update policy or dependency evidence marks the document stale.
+- `PDM-HEALTH-INVALID` — document cannot safely be interpreted as authoritative input.
+- `PDM-NAMING-NONCONFORMING` — filename or identifier violates the applicable naming contract.
+- `PDM-CARDINALITY-SINGLETON-CONFLICT` — multiple active documents occupy a singleton scope.
+- `PDM-CONCURRENCY-SOURCE-REVISION-CHANGED` — a write is based on an obsolete source revision.
+- `PDM-CONCURRENCY-REGISTRY-REVISION-CHANGED` — type interpretation changed while work was in flight.
+
+Implementations MAY emit additional findings, but MUST NOT reuse a Core code for different semantics.
+
+## Fixture contract
+
+`fixtures/core-cases.yml` is normative test data for Core behavior.
+
+Each fixture declares:
+
+- stable `id`;
+- expected result (`valid`, `warning`, or `invalid`);
+- expected Core finding codes where applicable;
+- the minimum documents or execution context required to reproduce the state.
+
+A Validator/Auditor implementation MUST treat the fixture expectation as the compatibility contract. New Core rules that change an existing fixture result require a compatibility review and registry/spec version change.
+
+## Registry cross-validation
+
+JSON Schema alone cannot express every registry invariant. A registry validator MUST additionally verify:
+
+1. every lifecycle `initial` state appears in `states`;
+2. every terminal state appears in `states`;
+3. every transition source and target appears in `states`;
+4. every document type references an existing lifecycle;
+5. every `item_lifecycle` references an existing lifecycle;
+6. every allowed relation references a registered relation type;
+7. inverse relations point back consistently unless explicitly documented otherwise;
+8. symmetric relations do not declare incompatible inverse semantics;
+9. type naming patterns are syntactically valid according to `spec/naming.md`;
+10. type stability and deprecation metadata satisfy `spec/core/document-type-definition.md`.
+
+## Readiness for Core v0.1
+
+Core v0.1 is specification-ready when:
+
+- Core Markdown specifications are mutually consistent;
+- document and registry schemas exist;
+- machine-readable registry passes cross-validation;
+- valid and invalid fixtures cover identity, lifecycle, health, supersession, promotion, unknown knowledge and revision conflict;
+- at least three materially different projects have been mapped without requiring project-specific Core semantics;
+- Orchestrate integration can construct a revision-aware context from the contract;
+- unresolved design questions that can change document meaning are explicitly recorded rather than hidden in implementation assumptions.
+
+CLI availability is not required for specification readiness, but CLI implementation is required before claiming a complete operational toolchain.
