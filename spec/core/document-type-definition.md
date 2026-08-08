@@ -10,16 +10,15 @@ This specification implements the principles **Extensible by definition**, **Hum
 
 A `DocumentType` is an executable contract describing how documents of that type are identified, interpreted, updated, related, validated and retired.
 
-Human-readable explanations live in Markdown. Machine-readable definitions live in `registry/document-types.yml` and MUST contain equivalent normative rules.
+Human-readable explanations live in Markdown. Machine-readable definitions live in `registry/document-types.yml` and MUST contain equivalent normative rules. Explanatory rationale is mandatory in the human-readable type specification; the registry MAY carry `rationale` or `rationale_ref`, but rationale text itself is not required to be duplicated as machine-enforced data.
 
-## Required type fields
+## Required machine-readable type fields
 
 ```yaml
 id: planning.plan
 version: 0.1.0
 title: Plan
 summary: Describes how to achieve a bounded objective.
-rationale: Turns an accepted bounded objective into executable project intent.
 kind: planning
 stability: stable
 cardinality:
@@ -54,11 +53,24 @@ repair:
     - propose-supersession
 ```
 
+## Required human-readable type specification
+
+Each DocumentType MUST document:
+
+- Rationale — why the type exists and which PDM failure mode, design principle or project-knowledge need it addresses;
+- Purpose — what question the document answers;
+- Non-purpose — what it must not be interpreted as;
+- interpretation and authority;
+- lifecycle semantics;
+- update triggers;
+- allowed relations;
+- required human-readable sections;
+- at least one representative valid example and one invalid or misuse example before the type becomes `stable`.
+
 ## Semantics
 
 - `id` is globally stable within a PDM major version.
 - `version` follows semantic versioning for the type contract.
-- `rationale` states why the type exists and MUST trace to a PDM failure mode, principle or project-knowledge need.
 - `stability` is `provisional`, `stable` or `deprecated`.
 - `cardinality` defines whether one or many active documents may occupy the same project scope and role.
 - `lifecycle` references the document lifecycle definition.
@@ -89,7 +101,7 @@ A new type MUST be introduced by:
 
 1. adding a registry entry with `stability: provisional`;
 2. assigning a stable namespaced ID;
-3. defining rationale, purpose, non-purpose and required sections;
+3. writing the human-readable rationale, purpose, non-purpose and interpretation contract;
 4. tracing the rationale to `spec/why-and-principles.md` or documenting the new design need explicitly;
 5. selecting or defining a document lifecycle;
 6. declaring collection item semantics when entries require independent lifecycle or cross-document addressing;
