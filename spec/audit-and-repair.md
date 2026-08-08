@@ -1,5 +1,11 @@
 # Audit and Repair
 
+## Rationale
+
+PDM is intended to preserve project meaning over time, not merely validate individual files. Individually valid documents can still form an unsafe graph when supersession is incomplete, promotions are half-applied, dependencies have changed, or parallel executors used incompatible revisions.
+
+This specification implements **Detect before break**, **Repair with evidence**, **Preserve before interpret** and **Revision-aware collaboration** from `spec/why-and-principles.md`.
+
 ## Purpose
 
 PDM audit detects documentation graph states that are individually valid but collectively inconsistent, stale or incomplete. Repair converts findings into deterministic changes or reviewable proposals.
@@ -38,25 +44,34 @@ Safe repair MAY add the inverse relation and transition B. Content deletion is n
 
 ### Backlog promotion integrity
 
+Backlog promotion is an item-level operation when the backlog declares `item_model: managed`; it MUST NOT transition the backlog document itself to an item lifecycle state.
+
 When a backlog item is promoted into a plan, milestone, release plan or implementation record:
 
-- the source backlog document or item MUST record `promoted_to`;
-- the target MUST record `promoted_from`;
-- the source state MUST become `promoted`, `scheduled` or another lifecycle-approved state;
-- duplicate active promotions MUST be reported;
-- completion of the target SHOULD trigger review of the source.
+- the source item MUST have a stable `item_id`;
+- the source item MUST transition according to the declared `item_lifecycle`;
+- the source relation MUST record `source_item` rather than relying only on free-form evidence;
+- the target MUST record `promoted_from` with an equivalent structured item reference when the target contains independently addressable items;
+- duplicate active promotions of the same source item MUST be reported unless fan-out is explicitly permitted;
+- completion or cancellation of the target SHOULD trigger review of the source item;
+- the backlog document MAY remain `active` while any of its items are candidate, scheduled, promoted, completed or rejected.
 
-Repair MAY propose or apply missing inverse relations and lifecycle transitions when the target is unambiguous.
+Repair MAY propose or apply missing inverse relations and item lifecycle transitions when the target is unambiguous. Audit MUST report legacy promotion links that can only be inferred from free-form `evidence` as migration candidates rather than treating them as canonical structured linkage.
 
-### Staleness
+### Staleness and health
 
-A document is stale when an update trigger has occurred after `updated_at`, a review cycle has elapsed, or a related authoritative document changed incompatibly.
+Staleness is computed health, not a lifecycle transition. The rules in `spec/core/health-and-staleness.md` apply.
+
+A document becomes non-healthy when an update trigger has occurred after its last acknowledged revision, a review cycle has elapsed, or a related authoritative document changed incompatibly.
 
 Audit MUST distinguish:
 
+- `healthy`: no known review requirement;
 - `possibly_stale`: evidence exists but human judgment is required;
-- `stale`: the type contract defines a deterministic violation;
+- `stale`: the type contract defines a deterministic review/update requirement;
 - `invalid`: the document cannot be interpreted safely.
+
+Audit MUST NOT rewrite `status` merely to represent stale health.
 
 ### Orphan and unknown documents
 
@@ -85,6 +100,8 @@ Candidate relations are non-authoritative until accepted.
 
 Missing relation targets are errors unless the relation is explicitly external. Path-only links SHOULD be resolved to document IDs and reported when ambiguous.
 
+For managed collection relations, missing `source_item` or `target_item` references are errors when the relation semantically addresses a specific item.
+
 ### Parallel update conflicts
 
 Audit MUST report:
@@ -93,7 +110,8 @@ Audit MUST report:
 - incompatible concurrent lifecycle transitions;
 - updates based on an obsolete source revision;
 - divergent documents sharing a historical ID;
-- type registry changes not reflected in dependent documents.
+- type registry changes not reflected in dependent documents;
+- item promotions or item state changes based on an obsolete collection revision.
 
 ## Repair modes
 
@@ -102,6 +120,8 @@ Audit MUST report:
 - `manual`: explains why human interpretation is required.
 
 Automatic repair MUST never rewrite substantive body content, infer a destructive state transition from weak evidence or delete history.
+
+Automatic repair MAY materialize deterministic inverse relations, structured item references and computed health findings, provided the source evidence is unambiguous.
 
 ## Command contract
 
