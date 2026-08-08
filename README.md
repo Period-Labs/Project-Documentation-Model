@@ -4,6 +4,8 @@ Project Documentation Model（PDM）は、プロジェクト文書を**型付き
 
 PDMはフォルダ構成を規定しません。文書の配置ではなく、各文書が持つ型・意味・更新方針・関係・ライフサイクルを定義します。
 
+PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位の判断基準とします。Core仕様は、このWhyとPrinciplesから導出される必要があります。
+
 ## Goals
 
 - 文書の目的と責務を明示する
@@ -30,7 +32,9 @@ PDMはフォルダ構成を規定しません。文書の配置ではなく、�
 - `InterpretationPolicy`
 - `UpdatePolicy`
 - `Lifecycle`
+- `Health`
 - `Relation`
+- `CollectionItem`
 - `Validation`
 - `Audit`
 - `Repair`
@@ -40,17 +44,24 @@ PDMはフォルダ構成を規定しません。文書の配置ではなく、�
 
 PDMの仕様は、人間向けMarkdownと機械向け定義の組み合わせです。
 
+- `spec/why-and-principles.md` — Why、Vision、設計原則、Core仕様への導出規則
 - `spec/core/document-model.md` — 文書の識別、型解決、状態、関係、並行更新
 - `spec/core/document-type-definition.md` — 新しい文書型を実装するための規則
+- `spec/core/health-and-staleness.md` — lifecycleとstale healthの分離、更新漏れの意味論
+- `spec/core/collection-item-model.md` — backlog等の生きたcollectionとitem単位lifecycle/relations
 - `spec/naming.md` — ID、slug、文書名、ファイル名の命名規則
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
-- `registry/document-types.yml` — 型、ライフサイクル、relationの機械判読可能なレジストリ
-- `schemas/document.schema.json` — 文書metadataのJSON Schema
+- `registry/document-types.yml` — 型、ライフサイクル、health、relationの機械判読可能なレジストリ
+- `schemas/document.schema.json` — 文書metadataとitem-scoped relationのJSON Schema
 - `spec/document-types/` — 文書型群の人間向け解説
 
 ## Design principle
 
 文書はファイルではなく、**不変IDを持つ型付きノード**として扱います。ファイルパスは保存場所、relationは意味上の接続、statusとlifecycle historyは時間上の状態です。
+
+`status`は文書のライフサイクル、`health`は監査によって算出される信頼状態です。`stale`は文書statusとして使わず、`active + stale`のように独立して表現します。
+
+Backlogなど独立itemを持つ文書は、文書自身のlifecycleとitemのlifecycleを分けます。promotionはitem単位の構造化relationとして追跡します。
 
 未知の文書やrelationは削除・無視せず、`provisional.unknown` と候補relationとして保持し、監査対象にします。
 
