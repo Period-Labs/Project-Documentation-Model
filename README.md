@@ -42,7 +42,7 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 
 ## Executable specification
 
-PDMの仕様は、人間向けMarkdownと機械向け定義の組み合わせです。
+PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixtureの組み合わせです。
 
 - `spec/why-and-principles.md` — Why、Vision、設計原則、Core仕様への導出規則
 - `spec/core/document-model.md` — 文書の識別、型解決、状態、関係、並行更新
@@ -51,8 +51,12 @@ PDMの仕様は、人間向けMarkdownと機械向け定義の組み合わせで
 - `spec/core/collection-item-model.md` — backlog等の生きたcollectionとitem単位lifecycle/relations
 - `spec/naming.md` — ID、slug、文書名、ファイル名の命名規則
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
+- `spec/conformance.md` — Reader / Validator / Auditor / Repairer の適合条件と安定finding code
+- `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
 - `registry/document-types.yml` — 型、ライフサイクル、health、relationの機械判読可能なレジストリ
 - `schemas/document.schema.json` — 文書metadataとitem-scoped relationのJSON Schema
+- `schemas/registry.schema.json` — registry構造のJSON Schema
+- `fixtures/core-cases.yml` — Coreのvalid / warning / invalid期待値を固定する適合性fixture
 - `spec/document-types/` — 文書型群の人間向け解説
 
 ## Design principle
@@ -64,6 +68,23 @@ PDMの仕様は、人間向けMarkdownと機械向け定義の組み合わせで
 Backlogなど独立itemを持つ文書は、文書自身のlifecycleとitemのlifecycleを分けます。promotionはitem単位の構造化relationとして追跡します。
 
 未知の文書やrelationは削除・無視せず、`provisional.unknown` と候補relationとして保持し、監査対象にします。
+
+Orchestrateやexecutorが作業するときは、入力したDocumentとregistryのrevisionをcontextへ固定し、完了時にrevision差分と更新すべきDocumentationを再評価します。
+
+## Conformance direction
+
+Core仕様の互換性は文面だけではなく、`fixtures/core-cases.yml` に対する期待結果と `spec/conformance.md` のfinding codeで固定します。
+
+JSON Schemaで表現できない次のようなグラフ整合性もValidator / Auditorの契約に含まれます。
+
+- lifecycleの参照・遷移整合性
+- relation inverse整合性
+- supersession cycle
+- managed item promotion
+- singleton競合
+- unknown document / relationの保全
+- lifecycle statusとcomputed healthの分離
+- obsolete revisionを前提とした並行writeの拒否
 
 ## Planned implementation surface
 
@@ -78,5 +99,7 @@ pdm repair --safe
 pdm classify <document>
 pdm relations suggest <document>
 ```
+
+CLIの名称そのものはCore契約ではありません。実装は `spec/conformance.md` とfixtureの観測可能な挙動を満たす必要があります。
 
 Orchestrateはこの共通モデルを読み、プロジェクト横断の文書探索、依存関係把握、並行開発時の競合検出、更新要求の生成に利用します。
