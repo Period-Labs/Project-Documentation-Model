@@ -78,12 +78,18 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
+    "itemIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
     "relation": {
       "type": "object",
       "required": ["type", "target"],
       "properties": {
         "type": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "target": {"$ref": "#/$defs/identifier"},
+        "source_item": {"$ref": "#/$defs/itemIdentifier"},
+        "target_item": {"$ref": "#/$defs/itemIdentifier"},
         "scope": {"type": "string"},
         "partial": {"type": "boolean", "default": false},
         "evidence": {"type": "string"}
@@ -95,6 +101,8 @@
       "properties": {
         "type": {"type": "string"},
         "target": {"$ref": "#/$defs/identifier"},
+        "source_item": {"$ref": "#/$defs/itemIdentifier"},
+        "target_item": {"$ref": "#/$defs/itemIdentifier"},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
         "evidence": {"type": "string", "minLength": 1}
       }
