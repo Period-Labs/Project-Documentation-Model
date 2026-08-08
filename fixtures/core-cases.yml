@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-fixture_version: "0.1.0"
+fixture_version: "0.1.1"
 
 cases:
   - id: valid-active-specification
@@ -153,4 +153,105 @@ cases:
       document: release-plan
       read_revision: abc123
       current_revision: def456
+      write_attempt: true
+
+  - id: duplicate-document-id
+    expect: invalid
+    findings: [PDM-IDENTITY-DUPLICATE]
+    documents:
+      - pdm_version: "0.1"
+        id: duplicate-spec
+        name: Specification One
+        slug: specification-one
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+      - pdm_version: "0.1"
+        id: duplicate-spec
+        name: Specification Two
+        slug: specification-two
+        type: specification.core
+        status: active
+        created_at: 2026-08-02
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: missing-relation-target
+    expect: invalid
+    findings: [PDM-RELATION-TARGET-MISSING]
+    documents:
+      - pdm_version: "0.1"
+        id: implementation-plan
+        name: Implementation Plan
+        slug: implementation-plan
+        type: planning.plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: depends_on
+            target: nonexistent-spec
+
+  - id: invalid-lifecycle-transition
+    expect: invalid
+    findings: [PDM-LIFECYCLE-INVALID-TRANSITION]
+    documents:
+      - pdm_version: "0.1"
+        id: cancelled-plan
+        name: Cancelled Plan
+        slug: cancelled-plan
+        type: planning.plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+        lifecycle_history:
+          - from: cancelled
+            to: active
+            at: 2026-08-08T12:00:00+09:00
+            by: executor
+            reason: resumed without allowed transition
+
+  - id: singleton-roadmap-conflict
+    expect: invalid
+    findings: [PDM-CARDINALITY-SINGLETON-CONFLICT]
+    documents:
+      - pdm_version: "0.1"
+        id: roadmap-a
+        name: Roadmap A
+        slug: roadmap-a
+        type: planning.roadmap
+        status: active
+        scope: project
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+      - pdm_version: "0.1"
+        id: roadmap-b
+        name: Roadmap B
+        slug: roadmap-b
+        type: planning.roadmap
+        status: active
+        scope: project
+        created_at: 2026-08-02
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: registry-revision-conflict
+    expect: invalid
+    findings: [PDM-CONCURRENCY-REGISTRY-REVISION-CHANGED]
+    execution_context:
+      document: release-plan
+      read_revision: abc123
+      current_revision: abc123
+      registry_read_revision: reg111
+      registry_current_revision: reg222
       write_attempt: true
