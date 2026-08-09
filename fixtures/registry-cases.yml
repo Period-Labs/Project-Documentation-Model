@@ -1,0 +1,81 @@
+pdm_version: "0.1"
+fixture_version: "0.1.0"
+
+base_registry: registry/document-types.yml
+
+cases:
+  - id: valid-current-registry
+    expect: valid
+    mutation: none
+
+  - id: invalid-lifecycle-initial-state-missing
+    expect: invalid
+    findings: [PDM-REGISTRY-LIFECYCLE-STATE-MISSING]
+    mutation:
+      path: lifecycles.knowledge.initial
+      value: nonexistent
+
+  - id: invalid-lifecycle-terminal-state-missing
+    expect: invalid
+    findings: [PDM-REGISTRY-LIFECYCLE-STATE-MISSING]
+    mutation:
+      path: lifecycles.planning.terminal
+      value: [completed, cancelled, archived, nonexistent]
+
+  - id: invalid-lifecycle-transition-target-missing
+    expect: invalid
+    findings: [PDM-REGISTRY-LIFECYCLE-STATE-MISSING]
+    mutation:
+      path: lifecycles.backlog_item.transitions.accepted
+      value: [scheduled, promoted, rejected, archived, nonexistent]
+
+  - id: invalid-document-type-lifecycle-reference
+    expect: invalid
+    findings: [PDM-REGISTRY-LIFECYCLE-REFERENCE-MISSING]
+    mutation:
+      path: document_types.specification.core.lifecycle
+      value: nonexistent
+
+  - id: invalid-item-lifecycle-reference
+    expect: invalid
+    findings: [PDM-REGISTRY-LIFECYCLE-REFERENCE-MISSING]
+    mutation:
+      path: document_types.planning.backlog.item_lifecycle
+      value: nonexistent
+
+  - id: invalid-allowed-relation-reference
+    expect: invalid
+    findings: [PDM-REGISTRY-RELATION-REFERENCE-MISSING]
+    mutation:
+      path: document_types.quality.test-plan.relations.allowed
+      value: [validates, depends_on, supersedes, related_to, nonexistent]
+
+  - id: invalid-inverse-relation
+    expect: invalid
+    findings: [PDM-REGISTRY-INVERSE-INCOHERENT]
+    mutation:
+      path: relation_types.depends_on.inverse
+      value: implemented_by
+
+  - id: invalid-symmetric-relation-with-inverse
+    expect: invalid
+    findings: [PDM-REGISTRY-INVERSE-INCOHERENT]
+    mutation:
+      path: relation_types.related_to.inverse
+      value: depends_on
+
+  - id: invalid-type-naming-pattern
+    expect: invalid
+    findings: [PDM-REGISTRY-NAMING-INVALID]
+    mutation:
+      path: document_types.planning.plan.naming.pattern
+      value: "{unknown-placeholder}-plan.md"
+
+  - id: invalid-type-definition-semantics
+    expect: invalid
+    findings: [PDM-REGISTRY-TYPE-DEFINITION-INVALID]
+    mutation:
+      path: document_types.specification.core.stability
+      value: deprecated
+    context:
+      reason: Deprecated type lacks the deprecation/replacement semantics required by the document-type definition contract.
