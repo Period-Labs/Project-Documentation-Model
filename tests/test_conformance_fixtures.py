@@ -18,11 +18,40 @@ def load_yaml(relative_path):
 
 
 def set_path(value, dotted_path, replacement):
+    """Apply fixture mutations while allowing dots inside registry keys.
+
+    Registry keys such as ``specification.core`` and ``planning.backlog`` are
+    semantic identifiers, while fixture mutation paths also use dots as path
+    separators. At each dictionary level, consume the longest prefix that
+    matches an existing key.
+    """
     parts = dotted_path.split(".")
     current = value
-    for part in parts[:-1]:
-        current = current[part]
-    current[parts[-1]] = replacement
+    index = 0
+
+    while index < len(parts) - 1:
+        if not isinstance(current, dict):
+            raise KeyError(dotted_path)
+
+        matched_key = None
+        matched_end = None
+        for end in range(len(parts) - 1, index, -1):
+            candidate = ".".join(parts[index:end])
+            if candidate in current:
+                matched_key = candidate
+                matched_end = end
+                break
+
+        if matched_key is None:
+            raise KeyError(dotted_path)
+
+        current = current[matched_key]
+        index = matched_end
+
+    final_key = ".".join(parts[index:])
+    if not isinstance(current, dict) or final_key not in current:
+        raise KeyError(dotted_path)
+    current[final_key] = replacement
 
 
 CORE_CASES = load_yaml("fixtures/core-cases.yml")["cases"]
