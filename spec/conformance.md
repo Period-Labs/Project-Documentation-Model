@@ -50,8 +50,20 @@ A conforming Repairer MUST additionally respect `spec/audit-and-repair.md`: auto
 
 Finding codes are stable machine-facing identifiers. Message wording MAY change without changing the code.
 
+### Schema and registry
+
 - `PDM-SCHEMA-DOCUMENT-INVALID` — document envelope violates the document schema.
 - `PDM-SCHEMA-TRANSLATION-INVALID` — translation companion envelope violates the translation schema.
+- `PDM-SCHEMA-REGISTRY-INVALID` — registry violates `schemas/registry.schema.json`.
+- `PDM-REGISTRY-LIFECYCLE-STATE-MISSING` — lifecycle initial, terminal, transition source, or transition target references a state absent from that lifecycle's `states`.
+- `PDM-REGISTRY-LIFECYCLE-REFERENCE-MISSING` — a document type or managed item model references an unregistered lifecycle.
+- `PDM-REGISTRY-RELATION-REFERENCE-MISSING` — a document type allows an unregistered relation type.
+- `PDM-REGISTRY-INVERSE-INCOHERENT` — relation inverse definitions do not point back coherently or conflict with symmetric semantics.
+- `PDM-REGISTRY-NAMING-INVALID` — a registered naming pattern is not valid under `spec/naming.md`.
+- `PDM-REGISTRY-TYPE-DEFINITION-INVALID` — a type definition violates the semantic contract in `spec/core/document-type-definition.md` after schema validation.
+
+### Document graph
+
 - `PDM-IDENTITY-DUPLICATE` — duplicate document ID exists in one documentation graph.
 - `PDM-TYPE-UNKNOWN` — a non-provisional document refers to an unregistered type.
 - `PDM-CLASSIFICATION-UNRESOLVED` — `provisional.unknown` remains unresolved.
@@ -82,14 +94,14 @@ Translation companion findings describe translation metadata/freshness only. The
 
 ## Fixture contract
 
-`fixtures/core-cases.yml` is normative test data for Core behavior.
+`fixtures/core-cases.yml` is normative test data for document-graph behavior. `fixtures/registry-cases.yml` is normative test data for registry cross-validation behavior.
 
 Each fixture declares:
 
 - stable `id`;
 - expected result (`valid`, `warning`, or `invalid`);
 - expected Core finding codes where applicable;
-- the minimum documents or execution context required to reproduce the state.
+- the minimum documents, registry mutation, or execution context required to reproduce the state.
 
 A Validator/Auditor implementation MUST treat the fixture expectation as the compatibility contract. New Core rules that change an existing fixture result require a compatibility review and registry/spec version change.
 
@@ -108,6 +120,8 @@ JSON Schema alone cannot express every registry invariant. A registry validator 
 9. type naming patterns are syntactically valid according to `spec/naming.md`;
 10. type stability and deprecation metadata satisfy `spec/core/document-type-definition.md`.
 
+The current `registry/document-types.yml` is expected to pass both `schemas/registry.schema.json` and all cross-validation cases above. `fixtures/registry-cases.yml` defines the minimum failure behavior for broken registry variants.
+
 Translation companions do not extend the document-type registry because they are representations of existing Documents rather than new DocumentTypes.
 
 ## Readiness for Core v0.1
@@ -116,8 +130,9 @@ Core v0.1 is specification-ready when:
 
 - Core Markdown specifications are mutually consistent;
 - document, translation-companion, and registry schemas exist;
-- machine-readable registry passes cross-validation;
-- valid and invalid fixtures cover identity, lifecycle, health, supersession, promotion, unknown knowledge and revision conflict;
+- machine-readable registry passes schema validation and cross-validation;
+- valid and invalid fixtures cover registry integrity plus identity, lifecycle, health, supersession, promotion, unknown knowledge, translation companions, and revision conflict;
+- the initial registered type catalog has human-readable Rationale, Purpose, Non-purpose, and examples;
 - at least three materially different projects have been mapped without requiring project-specific Core semantics;
 - Orchestrate integration can construct a revision-aware context from the contract;
 - unresolved design questions that can change document meaning are explicitly recorded rather than hidden in implementation assumptions.
