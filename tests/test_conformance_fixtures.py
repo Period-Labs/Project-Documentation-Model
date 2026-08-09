@@ -23,7 +23,8 @@ def set_path(value, dotted_path, replacement):
     Registry keys such as ``specification.core`` and ``planning.backlog`` are
     semantic identifiers, while fixture mutation paths also use dots as path
     separators. At each dictionary level, consume the longest prefix that
-    matches an existing key.
+    matches an existing key. The final key may be newly introduced by a
+    mutation, as in the symmetric-relation inverse fixture.
     """
     parts = dotted_path.split(".")
     current = value
@@ -49,7 +50,7 @@ def set_path(value, dotted_path, replacement):
         index = matched_end
 
     final_key = ".".join(parts[index:])
-    if not isinstance(current, dict) or final_key not in current:
+    if not isinstance(current, dict):
         raise KeyError(dotted_path)
     current[final_key] = replacement
 
