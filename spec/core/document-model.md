@@ -36,25 +36,25 @@ relations: []
 - File names and paths MAY change without changing `id`.
 - Duplicate IDs are invalid.
 
-## Canonical content and localized companions
+## Canonical content and translation companions
 
-A PDM Document has one canonical content representation for authority and graph interpretation. Projects MAY provide localized companion files for human readers without creating additional Documents.
+A PDM Document has one canonical content representation for authority and graph interpretation. Projects MAY provide translation companion files for human readers without creating additional Documents.
 
-A localized companion MUST use a localization envelope rather than the PDM Document envelope:
+A translation companion MUST use a translation envelope rather than the PDM Document envelope:
 
 ```yaml
-pdm_localization: "0.1"
+pdm_translation: "0.1"
 translation_of: sw-core-spec
 locale: ja-JP
 canonical_file: docs/sw-core-spec.md
 canonical_updated_at: 2026-08-09
 ```
 
-The localization envelope is validated by `schemas/localized-companion.schema.json`.
+The translation envelope is validated by `schemas/translation-companion.schema.json`.
 
-Localized companions:
+Translation companions:
 
-- live outside the authoritative PDM document tree, normally under `l18n/{locale}/`;
+- live outside the authoritative PDM document tree, normally under `translations/{locale}/`;
 - are not members of the authoritative PDM document graph;
 - do not have their own `id`, `type`, `status`, lifecycle, owners, or authoritative relations;
 - inherit meaning and authority from the canonical document identified by `translation_of`;
@@ -64,9 +64,9 @@ Localized companions:
 - SHOULD record the canonical revision/date used for translation so drift can be detected;
 - MAY be marked stale by tooling when the canonical document changes after the recorded translation basis.
 
-For Period projects, canonical documentation is English unless a project explicitly declares otherwise. Japanese localized companions normally mirror `docs/...` under `l18n/ja-JP/...` as defined in `spec/naming.md`.
+For Period projects, canonical documentation is English unless a project explicitly declares otherwise. Japanese translation companions normally mirror `docs/...` under `translations/ja-JP/...` as defined in `spec/naming.md`.
 
-A Reader or Validator scanning a repository MUST distinguish the configured authoritative documentation roots from localization roots before graph construction. Treating a localized companion as a second PDM Document is an implementation conformance error, not a duplicate-document condition in the project.
+A Reader or Validator scanning a repository MUST distinguish the configured authoritative documentation roots from translation roots before graph construction. Treating a translation companion as a second PDM Document is an implementation conformance error, not a duplicate-document condition in the project.
 
 ## Type resolution
 
@@ -89,7 +89,7 @@ A provisional document remains readable and indexable, but validation MUST emit 
 
 Document health is separate from lifecycle. `healthy`, `possibly_stale`, `stale` and `invalid` are computed audit results and MUST NOT be written into `status` merely to represent freshness. See `spec/core/health-and-staleness.md`.
 
-Localized companion freshness is translation drift, not Document lifecycle state or canonical Document health.
+Translation companion freshness is translation drift, not Document lifecycle state or canonical Document health.
 
 ## Relations
 
@@ -106,14 +106,14 @@ Relations MAY address managed collection items through structured `source_item` 
 
 Unknown relation kinds MUST use the provisional relation mechanism defined by the importer/audit contract and MUST be surfaced by audit rather than silently coerced to a known relation.
 
-Localized companions MUST NOT introduce authoritative PDM relations. Links inside translated prose remain ordinary content links unless the canonical document defines the corresponding relation.
+Translation companions MUST NOT introduce authoritative PDM relations. Links inside translated prose remain ordinary content links unless the canonical document defines the corresponding relation.
 
 ## Content
 
 The body is human-readable content. Type definitions specify required sections, interpretation rules and update triggers.
 The metadata envelope is authoritative for machine processing; the body is authoritative for explanatory detail unless a type says otherwise.
 
-When canonical and localized wording conflict, canonical content controls interpretation. A translation defect SHOULD be repaired in the localized companion rather than by mutating canonical semantics to match the translation.
+When canonical and translated wording conflict, canonical content controls interpretation. A translation defect SHOULD be repaired in the translation companion rather than by mutating canonical semantics to match the translation.
 
 ## Concurrency
 
@@ -126,7 +126,7 @@ Parallel agents MUST:
 5. fail, rebase or request review when the source revision changed;
 6. avoid creating a second active document for a singleton role unless the type allows it;
 7. validate item-level revisions when modifying managed collection entries;
-8. refresh or mark affected localized companions for review when canonical content changes materially.
+8. refresh or mark affected translation companions for review when canonical content changes materially.
 
 ## Minimum validation classes
 
@@ -142,4 +142,4 @@ Parallel agents MUST:
 - singleton conflicts;
 - supersession-chain integrity;
 - source revision conflict detection;
-- localized companion envelope validity, canonical target resolution, path mirroring, and translation drift detection.
+- translation companion envelope validity, canonical target resolution, path mirroring, and translation drift detection.
