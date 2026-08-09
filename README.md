@@ -16,6 +16,7 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 - 並行するエージェントが同一の文書グラフを安全に更新できるようにする
 - 不整合、更新漏れ、分類不能な文書を検出し、修復可能にする
 - 既存プロジェクトへ段階的に導入できるようにする
+- 正本のauthorityを崩さず、人間向け翻訳を保守できるようにする
 
 ## Non-goals
 
@@ -35,6 +36,7 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 - `Health`
 - `Relation`
 - `CollectionItem`
+- `TranslationCompanion`
 - `Validation`
 - `Audit`
 - `Repair`
@@ -45,16 +47,17 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixtureの組み合わせです。
 
 - `spec/why-and-principles.md` — Why、Vision、設計原則、Core仕様への導出規則
-- `spec/core/document-model.md` — 文書の識別、型解決、状態、関係、並行更新
+- `spec/core/document-model.md` — 文書の識別、型解決、状態、関係、正本とTranslation Companion、並行更新
 - `spec/core/document-type-definition.md` — 新しい文書型を実装するための規則
 - `spec/core/health-and-staleness.md` — lifecycleとstale healthの分離、更新漏れの意味論
 - `spec/core/collection-item-model.md` — backlog等の生きたcollectionとitem単位lifecycle/relations
-- `spec/naming.md` — ID、slug、文書名、ファイル名の命名規則
+- `spec/naming.md` — ID、slug、文書名、ファイル名、Translation Companion配置の命名規則
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
 - `spec/conformance.md` — Reader / Validator / Auditor / Repairer の適合条件と安定finding code
 - `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
 - `registry/document-types.yml` — 型、ライフサイクル、health、relationの機械判読可能なレジストリ
-- `schemas/document.schema.json` — 文書metadataとitem-scoped relationのJSON Schema
+- `schemas/document.schema.json` — 正本Document metadataとitem-scoped relationのJSON Schema
+- `schemas/translation-companion.schema.json` — 非正本Translation Companion metadataのJSON Schema
 - `schemas/registry.schema.json` — registry構造のJSON Schema
 - `fixtures/core-cases.yml` — Coreのvalid / warning / invalid期待値を固定する適合性fixture
 - `spec/document-types/` — 文書型群の人間向け解説
@@ -67,9 +70,13 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 
 Backlogなど独立itemを持つ文書は、文書自身のlifecycleとitemのlifecycleを分けます。promotionはitem単位の構造化relationとして追跡します。
 
+正本Documentは一つのauthorityを持ちます。翻訳は別Documentを作らず、`translations/{locale}/...` のTranslation Companionとして `translation_of` で正本を参照します。Translation CompanionはPDM Document graph、cardinality、lifecycle、relation authorityには参加せず、正本との差分はtranslation driftとして扱います。
+
+Period projectsでは、明示的な別指定がない限り英語をcanonical documentation languageとし、日本語Translation Companionは通常 `translations/ja-JP/...` に置きます。
+
 未知の文書やrelationは削除・無視せず、`provisional.unknown` と候補relationとして保持し、監査対象にします。
 
-Orchestrateやexecutorが作業するときは、入力したDocumentとregistryのrevisionをcontextへ固定し、完了時にrevision差分と更新すべきDocumentationを再評価します。
+Orchestrateやexecutorが作業するときは、入力したDocumentとregistryのrevisionをcontextへ固定し、完了時にrevision差分と更新すべきDocumentationを再評価します。正本変更時は関連Translation Companionのdriftも再評価します。
 
 ## Conformance direction
 
@@ -85,6 +92,7 @@ JSON Schemaで表現できない次のようなグラフ整合性もValidator / 
 - unknown document / relationの保全
 - lifecycle statusとcomputed healthの分離
 - obsolete revisionを前提とした並行writeの拒否
+- Translation Companionの正本参照、path mirroring、translation drift
 
 ## Planned implementation surface
 
