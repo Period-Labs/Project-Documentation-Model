@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://period-labs.github.io/project-documentation-model/schemas/registry.schema.json",
+  "title": "PDM Registry",
+  "type": "object",
+  "required": ["pdm_version", "registry_version", "lifecycles", "health", "relation_types", "common_fields", "document_types"],
+  "properties": {
+    "pdm_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "registry_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "lifecycles": {"type": "object", "additionalProperties": {"$ref": "#/$defs/lifecycle"}},
+    "health": {
+      "type": "object",
+      "required": ["states", "computed", "source"],
+      "properties": {
+        "states": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "computed": {"const": true},
+        "source": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "relation_types": {"type": "object", "additionalProperties": {"$ref": "#/$defs/relationType"}},
+    "common_fields": {"type": "object", "required": ["required"], "properties": {"required": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}}, "additionalProperties": false},
+    "document_types": {"type": "object", "additionalProperties": {"$ref": "#/$defs/documentType"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "lifecycle": {
+      "type": "object",
+      "required": ["states", "initial", "terminal", "transitions"],
+      "properties": {
+        "states": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "initial": {"type": "string"},
+        "terminal": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "transitions": {"type": "object", "additionalProperties": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}}
+      },
+      "additionalProperties": false
+    },
+    "relationType": {
+      "type": "object",
+      "properties": {
+        "inverse": {"type": "string"},
+        "acyclic": {"type": "boolean"},
+        "symmetric": {"type": "boolean"},
+        "lifecycle_effect": {"type": "object", "properties": {"source_status": {"type": "string"}, "target_status": {"type": "string"}}, "additionalProperties": false}
+      },
+      "additionalProperties": false
+    },
+    "documentType": {
+      "type": "object",
+      "required": ["version", "title", "summary", "kind", "stability", "lifecycle", "cardinality", "naming", "sections", "interpretation", "update_policy", "relations", "validation", "repair"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "summary": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "minLength": 1},
+        "stability": {"enum": ["provisional", "stable", "deprecated"]},
+        "lifecycle": {"type": "string", "minLength": 1},
+        "cardinality": {"type": "object", "required": ["scope"], "properties": {"scope": {"enum": ["singleton", "many"]}}, "additionalProperties": false},
+        "naming": {"type": "object", "required": ["pattern", "subject_required"], "properties": {"pattern": {"type": "string", "minLength": 1}, "subject_required": {"type": "boolean"}}, "additionalProperties": false},
+        "sections": {"type": "object", "required": ["required"], "properties": {"required": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false},
+        "interpretation": {"type": "object", "required": ["normative", "precedence"], "additionalProperties": true},
+        "update_policy": {"type": "object", "required": ["triggers", "review_cycle"], "additionalProperties": true},
+        "relations": {"type": "object", "required": ["allowed"], "additionalProperties": true},
+        "validation": {"type": "object"},
+        "repair": {"type": "object"},
+        "item_model": {"enum": ["managed"]},
+        "item_lifecycle": {"type": "string"}
+      },
+      "allOf": [{"if": {"required": ["item_model"]}, "then": {"required": ["item_lifecycle"]}}],
+      "additionalProperties": true
+    }
+  }
+}

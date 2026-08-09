@@ -1,0 +1,334 @@
+pdm_version: "0.1"
+fixture_version: "0.1.2"
+
+cases:
+  - id: valid-active-specification
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: payment-routing-spec
+        name: Payment Routing Specification
+        slug: payment-routing-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: valid-backlog-item-promotion
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: project-backlog
+        name: Project Backlog
+        slug: project-backlog
+        type: planning.backlog
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: promoted_to
+            target: v0-1-release-plan
+            source_item: test-image-join-matrix
+        items:
+          - item_id: test-image-join-matrix
+            status: promoted
+            summary: Add image join matrix tests
+      - pdm_version: "0.1"
+        id: v0-1-release-plan
+        name: v0.1 Release Plan
+        slug: v0-1-release-plan
+        type: planning.release-plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: promoted_from
+            target: project-backlog
+            target_item: test-image-join-matrix
+
+  - id: invalid-backlog-document-uses-item-state
+    expect: invalid
+    findings: [PDM-LIFECYCLE-DOCUMENT-ITEM-MIXED]
+    documents:
+      - pdm_version: "0.1"
+        id: project-backlog
+        name: Project Backlog
+        slug: project-backlog
+        type: planning.backlog
+        status: accepted
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: invalid-supersession-missing-inverse
+    expect: invalid
+    findings: [PDM-SUPERSESSION-INVERSE-MISSING]
+    documents:
+      - pdm_version: "0.1"
+        id: current-spec
+        name: Current Specification
+        slug: current-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: supersedes
+            target: old-spec
+      - pdm_version: "0.1"
+        id: old-spec
+        name: Old Specification
+        slug: old-spec
+        type: specification.core
+        status: superseded
+        created_at: 2026-07-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: invalid-supersession-cycle
+    expect: invalid
+    findings: [PDM-SUPERSESSION-CYCLE]
+    documents:
+      - pdm_version: "0.1"
+        id: spec-a
+        name: Specification A
+        slug: spec-a
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: [{type: supersedes, target: spec-b}]
+      - pdm_version: "0.1"
+        id: spec-b
+        name: Specification B
+        slug: spec-b
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: [{type: supersedes, target: spec-a}]
+
+  - id: warning-provisional-unknown
+    expect: warning
+    findings: [PDM-CLASSIFICATION-UNRESOLVED]
+    documents:
+      - pdm_version: "0.1"
+        id: strange-new-document
+        name: Strange New Document
+        slug: strange-new-document
+        type: provisional.unknown
+        status: active
+        created_at: 2026-08-08
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+        provisional:
+          proposed_type: deployment-check
+          reason: No registered type describes the document yet.
+          discovered_by: orchestrate
+          discovered_at: 2026-08-08
+
+  - id: stale-active-document
+    expect: warning
+    findings: [PDM-HEALTH-STALE]
+    computed:
+      document: deployment-runbook
+      lifecycle_status: active
+      health: stale
+      reason: dependency-changed-after-last-review
+
+  - id: revision-conflict
+    expect: invalid
+    findings: [PDM-CONCURRENCY-SOURCE-REVISION-CHANGED]
+    execution_context:
+      document: release-plan
+      read_revision: abc123
+      current_revision: def456
+      write_attempt: true
+
+  - id: duplicate-document-id
+    expect: invalid
+    findings: [PDM-IDENTITY-DUPLICATE]
+    documents:
+      - pdm_version: "0.1"
+        id: duplicate-spec
+        name: Specification One
+        slug: specification-one
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+      - pdm_version: "0.1"
+        id: duplicate-spec
+        name: Specification Two
+        slug: specification-two
+        type: specification.core
+        status: active
+        created_at: 2026-08-02
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: missing-relation-target
+    expect: invalid
+    findings: [PDM-RELATION-TARGET-MISSING]
+    documents:
+      - pdm_version: "0.1"
+        id: implementation-plan
+        name: Implementation Plan
+        slug: implementation-plan
+        type: planning.plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations:
+          - type: depends_on
+            target: nonexistent-spec
+
+  - id: invalid-lifecycle-transition
+    expect: invalid
+    findings: [PDM-LIFECYCLE-INVALID-TRANSITION]
+    documents:
+      - pdm_version: "0.1"
+        id: cancelled-plan
+        name: Cancelled Plan
+        slug: cancelled-plan
+        type: planning.plan
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+        lifecycle_history:
+          - from: cancelled
+            to: active
+            at: 2026-08-08T12:00:00+09:00
+            by: executor
+            reason: resumed without allowed transition
+
+  - id: singleton-roadmap-conflict
+    expect: invalid
+    findings: [PDM-CARDINALITY-SINGLETON-CONFLICT]
+    documents:
+      - pdm_version: "0.1"
+        id: roadmap-a
+        name: Roadmap A
+        slug: roadmap-a
+        type: planning.roadmap
+        status: active
+        scope: project
+        created_at: 2026-08-01
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+      - pdm_version: "0.1"
+        id: roadmap-b
+        name: Roadmap B
+        slug: roadmap-b
+        type: planning.roadmap
+        status: active
+        scope: project
+        created_at: 2026-08-02
+        updated_at: 2026-08-08
+        owners: [period-inc]
+        relations: []
+
+  - id: registry-revision-conflict
+    expect: invalid
+    findings: [PDM-CONCURRENCY-REGISTRY-REVISION-CHANGED]
+    execution_context:
+      document: release-plan
+      read_revision: abc123
+      current_revision: abc123
+      registry_read_revision: reg111
+      registry_current_revision: reg222
+      write_attempt: true
+
+  - id: valid-translation-companion
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: invalid-translation-target-missing
+    expect: invalid
+    findings: [PDM-TRANSLATION-TARGET-MISSING]
+    documents: []
+    translations:
+      - path: translations/ja-JP/missing-spec.md
+        pdm_translation: "0.1"
+        translation_of: missing-spec
+        locale: ja-JP
+        canonical_file: docs/missing-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: invalid-translation-path-mismatch
+    expect: invalid
+    findings: [PDM-TRANSLATION-NAMING-NONCONFORMING]
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/renamed-worker.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: stale-translation-companion
+    expect: warning
+    findings: [PDM-TRANSLATION-STALE]
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-08
