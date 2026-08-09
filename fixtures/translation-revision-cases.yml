@@ -1,0 +1,75 @@
+pdm_version: "0.1"
+fixture_version: "0.1.0"
+
+cases:
+  - id: stale-translation-same-day-revision-change
+    expect: warning
+    findings: [PDM-TRANSLATION-STALE]
+    document_revisions:
+      worker-spec: rev-new
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+        canonical_revision: rev-old
+
+  - id: valid-translation-current-revision
+    expect: valid
+    document_revisions:
+      worker-spec: rev-new
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+        canonical_revision: rev-new
+
+  - id: valid-date-only-translation-compatibility
+    expect: valid
+    document_revisions:
+      worker-spec: rev-new
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09

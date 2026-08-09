@@ -196,15 +196,6 @@ def validate_registry(
     return AuditResult(_classify(findings), tuple(findings))
 
 
-def _relation_key(relation: dict[str, Any]) -> tuple[str, str, str | None, str | None]:
-    return (
-        str(relation.get("type") or ""),
-        str(relation.get("target") or ""),
-        str(relation.get("source_item")) if relation.get("source_item") is not None else None,
-        str(relation.get("target_item")) if relation.get("target_item") is not None else None,
-    )
-
-
 def _has_inverse(
     source_id: str,
     relation: dict[str, Any],
@@ -276,11 +267,13 @@ def audit_graph(
     *,
     execution_context: dict[str, Any] | None = None,
     computed: dict[str, Any] | None = None,
+    document_revisions: dict[str, str] | None = None,
     root: pathlib.Path | str = ROOT,
 ) -> AuditResult:
     root = pathlib.Path(root)
     documents = copy.deepcopy(documents or [])
     translations = copy.deepcopy(translations or [])
+    document_revisions = document_revisions or {}
     findings: list[Finding] = []
 
     registry_result = validate_registry(registry, root=root)
@@ -474,14 +467,25 @@ def audit_graph(
                 path,
                 "translation path or filename does not mirror canonical representation",
             ))
-        canonical_updated = _json_compatible(canonical.get("updated_at"))
-        translation_basis = _json_compatible(translation.get("canonical_updated_at"))
-        if canonical_updated and translation_basis and canonical_updated != translation_basis:
-            findings.append(Finding(
-                "PDM-TRANSLATION-STALE",
-                path,
-                f"translation basis {translation_basis} differs from canonical {canonical_updated}",
-            ))
+
+        current_revision = document_revisions.get(document_id)
+        basis_revision = translation.get("canonical_revision")
+        if current_revision is not None and basis_revision is not None:
+            if str(current_revision) != str(basis_revision):
+                findings.append(Finding(
+                    "PDM-TRANSLATION-STALE",
+                    path,
+                    f"translation revision basis {basis_revision} differs from canonical revision {current_revision}",
+                ))
+        else:
+            canonical_updated = _json_compatible(canonical.get("updated_at"))
+            translation_basis = _json_compatible(translation.get("canonical_updated_at"))
+            if canonical_updated and translation_basis and canonical_updated != translation_basis:
+                findings.append(Finding(
+                    "PDM-TRANSLATION-STALE",
+                    path,
+                    f"translation basis {translation_basis} differs from canonical {canonical_updated}",
+                ))
 
     if computed and computed.get("health") == "stale":
         findings.append(Finding(
@@ -510,8 +514,6 @@ def audit_graph(
                     f"registry revision changed: {registry_read} -> {registry_current}",
                 ))
 
-    # Avoid duplicate codes for the same path/evidence when a more specific
-    # Core finding has already been emitted from the same structural problem.
     unique: list[Finding] = []
     seen: set[tuple[str, str, str]] = set()
     for finding in findings:
