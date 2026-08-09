@@ -55,39 +55,39 @@ Status words such as `draft`, `active`, `old`, `new`, `final`, `latest` and `sup
 
 Sequence numbers MAY be used only where order is part of the domain, not as an identity substitute.
 
-## Canonical language and localized companions
+## Canonical language and translation companions
 
 A project MAY maintain human-language translations outside the authoritative documentation tree.
 
-For a repository whose canonical PDM documents live under `docs/`, localized companions SHOULD mirror the canonical relative path under a locale tree:
+For a repository whose canonical PDM documents live under `docs/`, translation companions SHOULD mirror the canonical relative path under a locale tree:
 
 ```text
-docs/worker-spec.md              # canonical PDM Document
-l18n/ja-JP/worker-spec.md        # Japanese localized companion
+docs/worker-spec.md                    # canonical PDM Document
+translations/ja-JP/worker-spec.md      # Japanese translation companion
 ```
 
 For nested canonical paths, preserve the relative path:
 
 ```text
 docs/operations/staging-deployment-runbook.md
-l18n/ja-JP/operations/staging-deployment-runbook.md
+translations/ja-JP/operations/staging-deployment-runbook.md
 ```
 
-The canonical file remains the only authoritative PDM Document in the documentation graph. A localized companion:
+The canonical file remains the only authoritative PDM Document in the documentation graph. A translation companion:
 
-- MUST live under `l18n/{locale}/` or an equivalent configured localization root;
+- MUST live under `translations/{locale}/` or an equivalent configured translation root;
 - SHOULD preserve the canonical document's relative path and filename beneath that locale root;
 - MUST NOT define a second PDM `id`, type, lifecycle, or relation graph;
-- MUST identify the canonical document through the localization envelope defined by the Document Model;
-- MUST be interpreted as a translation/rendering of the canonical document, not an independently authoritative specification;
+- MUST identify the canonical document through the translation envelope defined by the Document Model;
+- MUST be interpreted as a translation of the canonical document, not an independently authoritative specification;
 - MUST NOT override the canonical document when wording differs;
 - SHOULD preserve the canonical section structure closely enough to make drift review practical.
 
-For Period projects, English is the canonical documentation language unless a project explicitly declares otherwise. Japanese translations use the standard locale root `l18n/ja-JP/`.
+For Period projects, English is the canonical documentation language unless a project explicitly declares otherwise. Japanese translations use the standard locale root `translations/ja-JP/`.
 
 Locale directory names SHOULD use BCP 47 language tags with conventional casing (`ja-JP`, `en-US`, `fr-FR`). A language-only tag MAY be used when regional distinction is not material.
 
-Changing or removing a translation MUST NOT change canonical document identity. Renaming or moving the canonical file SHOULD apply the same relative-path change to localized companions.
+Changing or removing a translation MUST NOT change canonical document identity. Renaming or moving the canonical file SHOULD apply the same relative-path change to translation companions.
 
 ## Collision handling
 
@@ -98,8 +98,8 @@ When two documents would receive the same file name:
 3. do not append arbitrary numbers unless the type explicitly permits sequences;
 4. emit a naming collision warning until resolved.
 
-Localized companions do not create an identity collision with their canonical document because they are not separate PDM Documents.
+Translation companions do not create an identity collision with their canonical document because they are not separate PDM Documents.
 
 ## Renaming
 
-Renaming a file MUST NOT change `id`, relation targets or lifecycle history. Tools SHOULD update path indexes automatically. When localized companions exist, tools SHOULD preserve the canonical-to-localization pairing during rename or move.
+Renaming a file MUST NOT change `id`, relation targets or lifecycle history. Tools SHOULD update path indexes automatically. When translation companions exist, tools SHOULD preserve the canonical-to-translation pairing during rename or move.
