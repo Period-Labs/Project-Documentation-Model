@@ -8,24 +8,39 @@ This contract implements the principles **Explicit over implicit**, **Detect bef
 
 ## Scope
 
-This specification defines the minimum information Orchestrate MAY rely on and the minimum safety guarantees a PDM-aware Orchestrate integration MUST preserve. It does not define Orchestrate's internal architecture or scheduling policy.
+This specification defines the minimum information Orchestrate MAY rely on and the minimum safety guarantees a PDM-aware Orchestrate integration MUST preserve. It does not define Orchestrate's internal architecture, command syntax, scheduling policy, executor selection, or run-archive format.
+
+PDM Core specification readiness and Orchestrate implementation readiness are separate concerns. Core is specification-ready when this contract is sufficient to implement a conforming adapter; the Orchestrate repository may adopt the contract incrementally.
 
 ## Read contract
 
 Orchestrate MUST be able to resolve, at minimum:
 
-- document identity (`id`);
+- canonical document identity (`id`);
 - document type and type version;
 - lifecycle status;
 - computed health;
 - owners;
 - relations and relation targets;
 - managed collection item addresses where declared;
-- current source revision;
+- current canonical source revision;
 - applicable interpretation and update policies;
-- unresolved classification or relation findings.
+- unresolved classification or relation findings;
+- associated Translation Companion metadata when a human-facing locale representation is requested.
 
 Orchestrate MUST NOT infer authority from directory location or filename alone.
+
+### Translation Companion read boundary
+
+A Translation Companion MAY be presented to a human executor for readability, but it MUST NOT replace the canonical Document as the authoritative execution input.
+
+When a translated representation is included in context:
+
+- `translation_of` MUST resolve to the canonical Document already present or resolvable in the context graph;
+- canonical lifecycle, health, relations, and update policy MUST come from the canonical Document;
+- translation drift MUST be surfaced when known;
+- stale translation MUST NOT make the canonical Document stale by itself;
+- a translated summary or body MUST remain traceable to both the canonical Document ID/revision and the Translation Companion revision/basis.
 
 ## Context contract
 
@@ -53,17 +68,33 @@ registry_revision: f11ac33
 
 The context MAY contain rendered summaries, but summaries MUST remain traceable to source document IDs and revisions.
 
+A locale-aware context MAY additionally record the representation used for presentation:
+
+```yaml
+presentation_locale: ja-JP
+translation_companions:
+  - translation_of: image-processing-spec
+    path: translations/ja-JP/image-processing-spec.md
+    revision: 991ab42
+    canonical_revision: a99bc12
+    drift: false
+```
+
+The canonical revision remains the concurrency/authority reference. Translation Companion revision is additional presentation provenance.
+
 ## Write contract
 
 Before applying a documentation write, Orchestrate or its executor MUST compare the revision originally read with the current revision.
 
-If any document materially used by the executor changed after context generation, the write MUST NOT be treated as conflict-free. The implementation MUST either:
+If any canonical Document materially used by the executor changed after context generation, the write MUST NOT be treated as conflict-free. The implementation MUST either:
 
 1. regenerate context and re-evaluate the change;
 2. perform an explicit merge using current source content; or
 3. refuse the write and emit a concurrency finding.
 
 Blind overwrite is non-conforming.
+
+If only a Translation Companion changed, canonical-document writes MAY proceed subject to normal canonical revision checks. Translation updates still require their own current-revision check and MUST NOT overwrite a newer translation blindly.
 
 ## Health gating
 
@@ -77,6 +108,8 @@ Orchestrate MAY use the following default safety interpretation unless a profile
 - `invalid`: MUST NOT be used as authoritative execution input.
 
 A document with `status: active` and `health: stale` remains active but requires reconciliation before authoritative use.
+
+Translation drift is a representation finding and follows the Translation Companion rules rather than canonical document health gating.
 
 ## Unresolved knowledge
 
@@ -101,12 +134,14 @@ Promotion, completion, cancellation and supersession that affect an item MUST up
 
 For parallel executors, Orchestrate MUST detect at least:
 
-- overlapping writes to the same document;
+- overlapping writes to the same canonical Document;
 - writes to documents sharing singleton scope;
 - changes to a dependency after another executor's context was generated;
 - incompatible lifecycle transitions;
 - registry changes that alter interpretation of in-flight documents;
 - duplicate promotion or supersession attempts.
+
+Translation Companion writes SHOULD also detect overlapping writes to the same locale representation. Such conflicts remain representation conflicts unless the canonical Document is also changed.
 
 Detection does not require automatic conflict resolution.
 
@@ -121,19 +156,31 @@ At minimum, it SHOULD check:
 - changed requirements or behavior requiring specification review;
 - changed deployment procedure requiring runbook review;
 - validation evidence requiring test or acceptance documentation review;
-- new documents with unresolved relations.
+- new documents with unresolved relations;
+- canonical changes that make an associated Translation Companion stale.
 
 The result MAY be a proposed PDM change set rather than an automatic write.
+
+## Current Orchestrate adoption boundary
+
+The current Orchestrate project already provides project registry, Git-state context, handoff generation, executor planning, and execution archives. Those capabilities are compatible foundations but do not by themselves satisfy this PDM adapter contract.
+
+A conforming PDM integration still requires explicit PDM graph resolution, canonical document/revision capture, registry revision capture, health/findings handling, managed-item addressing, and Translation Companion provenance/drift handling.
+
+Implementation of those capabilities belongs to Orchestrate. Their absence does not weaken this Core contract or require PDM to model current Orchestrate internals as normative semantics.
 
 ## Conformance boundary
 
 PDM defines the contract, not the Orchestrate command syntax. A conforming Orchestrate adapter MUST expose equivalent capabilities for:
 
 - graph/context resolution;
-- revision capture;
+- canonical revision capture;
+- registry revision capture;
 - health-aware filtering;
 - audit findings;
+- managed collection item addressing;
+- locale-aware Translation Companion presentation without authority duplication;
 - safe proposed updates;
-- completion-time documentation review.
+- completion-time documentation and translation-drift review.
 
 Exact CLI names remain an Orchestrate implementation concern.
