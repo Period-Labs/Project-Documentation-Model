@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-fixture_version: "0.1.1"
+fixture_version: "0.1.2"
 
 cases:
   - id: valid-active-specification
@@ -255,3 +255,80 @@ cases:
       registry_read_revision: reg111
       registry_current_revision: reg222
       write_attempt: true
+
+  - id: valid-translation-companion
+    expect: valid
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: invalid-translation-target-missing
+    expect: invalid
+    findings: [PDM-TRANSLATION-TARGET-MISSING]
+    documents: []
+    translations:
+      - path: translations/ja-JP/missing-spec.md
+        pdm_translation: "0.1"
+        translation_of: missing-spec
+        locale: ja-JP
+        canonical_file: docs/missing-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: invalid-translation-path-mismatch
+    expect: invalid
+    findings: [PDM-TRANSLATION-NAMING-NONCONFORMING]
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/renamed-worker.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-09
+
+  - id: stale-translation-companion
+    expect: warning
+    findings: [PDM-TRANSLATION-STALE]
+    documents:
+      - pdm_version: "0.1"
+        id: worker-spec
+        name: Worker Specification
+        slug: worker-spec
+        type: specification.core
+        status: active
+        created_at: 2026-08-01
+        updated_at: 2026-08-09
+        owners: [period-inc]
+        relations: []
+    translations:
+      - path: translations/ja-JP/worker-spec.md
+        pdm_translation: "0.1"
+        translation_of: worker-spec
+        locale: ja-JP
+        canonical_file: docs/worker-spec.md
+        canonical_updated_at: 2026-08-08
