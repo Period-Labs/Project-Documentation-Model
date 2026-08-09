@@ -27,7 +27,7 @@ Document identity and file naming are separate concerns.
 
 ## File names
 
-The default pattern is:
+The default canonical pattern is:
 
 ```text
 {subject}-{document-role}.md
@@ -55,6 +55,32 @@ Status words such as `draft`, `active`, `old`, `new`, `final`, `latest` and `sup
 
 Sequence numbers MAY be used only where order is part of the domain, not as an identity substitute.
 
+## Canonical language and localized companions
+
+A project MAY maintain human-language translations next to a canonical PDM Document.
+
+When a canonical document is English and a Japanese translation is provided:
+
+```text
+worker-spec.md       # canonical PDM Document
+worker-spec.ja.md    # Japanese localized companion
+```
+
+The canonical file remains the only authoritative PDM Document in the documentation graph. A localized companion:
+
+- MUST use `{canonical-filename-without-.md}.{language-tag}.md`;
+- MUST NOT define a second PDM `id`, type, lifecycle, or relation graph;
+- MUST identify the canonical document through the localization envelope defined by the Document Model;
+- MUST be interpreted as a translation/rendering of the canonical document, not an independently authoritative specification;
+- MUST NOT override the canonical document when wording differs;
+- SHOULD preserve the canonical section structure closely enough to make drift review practical.
+
+For Period projects using English as canonical and Japanese as the maintained translation, `.ja.md` is the standard suffix.
+
+Language tags SHOULD use lowercase BCP 47 language tags where a simple language identifier is sufficient (`ja`, `en`, `fr`). More specific tags MAY be used when the distinction is material.
+
+Changing or removing a translation MUST NOT change canonical document identity. Renaming the canonical file SHOULD rename its localized companions consistently.
+
 ## Collision handling
 
 When two documents would receive the same file name:
@@ -64,6 +90,8 @@ When two documents would receive the same file name:
 3. do not append arbitrary numbers unless the type explicitly permits sequences;
 4. emit a naming collision warning until resolved.
 
+Localized companions do not create an identity collision with their canonical document because they are not separate PDM Documents.
+
 ## Renaming
 
-Renaming a file MUST NOT change `id`, relation targets or lifecycle history. Tools SHOULD update path indexes automatically.
+Renaming a file MUST NOT change `id`, relation targets or lifecycle history. Tools SHOULD update path indexes automatically. When localized companions exist, tools SHOULD preserve the canonical-to-localization pairing during rename.
