@@ -2,7 +2,7 @@
 
 ## Rationale
 
-PDM is intended to preserve project meaning over time, not merely validate individual files. Individually valid documents can still form an unsafe graph when supersession is incomplete, promotions are half-applied, dependencies have changed, or parallel executors used incompatible revisions.
+PDM is intended to preserve project meaning over time, not merely validate individual files. Individually valid documents can still form an unsafe graph when supersession is incomplete, promotions are half-applied, dependencies have changed, translations drift from canonical content, or parallel executors used incompatible revisions.
 
 This specification implements **Detect before break**, **Repair with evidence**, **Preserve before interpret** and **Revision-aware collaboration** from `spec/why-and-principles.md`.
 
@@ -73,6 +73,34 @@ Audit MUST distinguish:
 
 Audit MUST NOT rewrite `status` merely to represent stale health.
 
+### Translation companion integrity
+
+Translation Companions are non-authoritative representations of canonical PDM Documents. Audit MUST keep translation findings separate from canonical Document lifecycle/health findings.
+
+For each Translation Companion, audit MUST verify:
+
+- its metadata validates against `schemas/translation-companion.schema.json`;
+- `translation_of` resolves to exactly one canonical PDM Document;
+- the translation path mirrors the canonical relative path under the configured locale root;
+- it does not introduce its own `id`, `type`, `status`, `relations`, or other independent PDM graph identity;
+- the recorded canonical translation basis is not older than a material canonical change when drift detection can be determined.
+
+A missing canonical target is an error. A path mismatch is a naming/conformance finding. A canonical change after the recorded translation basis produces translation drift and SHOULD normally be a warning/review requirement, not a canonical Document `stale` transition.
+
+Safe automatic repair MAY:
+
+- update a deterministic translation path or `canonical_file` pointer after an unambiguous canonical rename/move;
+- refresh machine metadata such as the canonical path when substantive translated content is unaffected.
+
+Automatic repair MUST NOT:
+
+- rewrite translated prose merely because the canonical document changed;
+- mark the canonical Document lifecycle/health to represent translation drift;
+- generate a new translation and silently claim it was human-reviewed;
+- change canonical meaning to match an outdated translation.
+
+Translation regeneration/review belongs to an explicit translation workflow. A tool MAY propose a new translation patch, but substantive translated body replacement is not a Core `repair --safe` action.
+
 ### Orphan and unknown documents
 
 A newly discovered document MUST NOT be discarded because its type or relations are unknown.
@@ -96,11 +124,15 @@ relation_candidates:
 
 Candidate relations are non-authoritative until accepted.
 
+A Translation Companion with a valid translation envelope MUST NOT be classified as `provisional.unknown` merely because it is not a PDM Document. Its canonical target is resolved through `translation_of` instead.
+
 ### Broken references
 
 Missing relation targets are errors unless the relation is explicitly external. Path-only links SHOULD be resolved to document IDs and reported when ambiguous.
 
 For managed collection relations, missing `source_item` or `target_item` references are errors when the relation semantically addresses a specific item.
+
+Translation `translation_of` target resolution is validated separately from PDM Relations and MUST NOT be materialized as an ordinary authoritative relation edge.
 
 ### Parallel update conflicts
 
@@ -111,7 +143,8 @@ Audit MUST report:
 - updates based on an obsolete source revision;
 - divergent documents sharing a historical ID;
 - type registry changes not reflected in dependent documents;
-- item promotions or item state changes based on an obsolete collection revision.
+- item promotions or item state changes based on an obsolete collection revision;
+- translation work based on an obsolete canonical revision when the companion records a revision basis and the canonical source has materially changed.
 
 ## Repair modes
 
@@ -121,7 +154,7 @@ Audit MUST report:
 
 Automatic repair MUST never rewrite substantive body content, infer a destructive state transition from weak evidence or delete history.
 
-Automatic repair MAY materialize deterministic inverse relations, structured item references and computed health findings, provided the source evidence is unambiguous.
+Automatic repair MAY materialize deterministic inverse relations, structured item references, translation path metadata, and computed health findings, provided the source evidence is unambiguous.
 
 ## Command contract
 
