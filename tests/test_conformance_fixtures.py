@@ -100,6 +100,7 @@ def test_translation_revision_fixture(case):
         registry,
         execution_context=case.get("execution_context"),
         computed=case.get("computed"),
+        document_revisions=case.get("document_revisions"),
         root=ROOT,
     )
 
