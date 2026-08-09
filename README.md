@@ -17,6 +17,7 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 - 不整合、更新漏れ、分類不能な文書を検出し、修復可能にする
 - 既存プロジェクトへ段階的に導入できるようにする
 - 正本のauthorityを崩さず、人間向け翻訳を保守できるようにする
+- 外部の知識交換形式とPDMの意味論を混同せず、相互運用できるようにする
 
 ## Non-goals
 
@@ -24,6 +25,7 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 - Markdownだけに限定しない
 - Issue、PR、会話ログなど全ての知識媒体を直接管理しない
 - プロジェクト管理ツールやタスク管理を置き換えない
+- 独自の知識交換フォーマットを発明すること自体を目的にしない
 
 ## Core concepts
 
@@ -55,6 +57,8 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
 - `spec/conformance.md` — Reader / Validator / Auditor / Repairer の適合条件と安定finding code
 - `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
+- `spec/migration/` — 既存情報をProject Documentation / Asideへ再構成するMigration Profile
+- `spec/interop/open-knowledge-format.md` — Open Knowledge Format (OKF) とのinterchange / import / export互換性境界
 - `registry/document-types.yml` — 型、ライフサイクル、health、relationの機械判読可能なレジストリ
 - `schemas/document.schema.json` — 正本Document metadataとitem-scoped relationのJSON Schema
 - `schemas/translation-companion.schema.json` — 非正本Translation Companion metadataのJSON Schema
@@ -79,6 +83,8 @@ Period projectsでは、明示的な別指定がない限り英語をcanonical d
 未知の文書やrelationは削除・無視せず、`provisional.unknown` と候補relationとして保持し、監査対象にします。
 
 Orchestrateやexecutorが作業するときは、入力したDocumentとregistryのrevisionをcontextへ固定し、完了時にrevision差分と更新すべきDocumentationを再評価します。正本変更時は関連Translation Companionのdriftも再評価します。
+
+PDMはDocumentationの意味論を定義し、外部interchange formatを保存形式として固定しません。OKFのような交換形式とはInterop Profileを介して対応し、PDMのstable identity、typed relations、lifecycle、health、managed collection semanticsを暗黙に失わないことを要求します。
 
 ## Conformance direction
 
