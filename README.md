@@ -59,7 +59,9 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `schemas/document.schema.json` — 正本Document metadataとitem-scoped relationのJSON Schema
 - `schemas/translation-companion.schema.json` — 非正本Translation Companion metadataのJSON Schema
 - `schemas/registry.schema.json` — registry構造のJSON Schema
-- `fixtures/core-cases.yml` — Coreのvalid / warning / invalid期待値を固定する適合性fixture
+- `fixtures/core-cases.yml` — Document graphのvalid / warning / invalid適合性fixture
+- `fixtures/registry-cases.yml` — Registry cross-validationの適合性fixture
+- `spec/document-types/catalog.md` — 初期DocumentType全型のRationale / Purpose / Non-purpose / examples
 - `spec/document-types/` — 文書型群の人間向け解説
 
 ## Design principle
@@ -80,10 +82,11 @@ Orchestrateやexecutorが作業するときは、入力したDocumentとregistry
 
 ## Conformance direction
 
-Core仕様の互換性は文面だけではなく、`fixtures/core-cases.yml` に対する期待結果と `spec/conformance.md` のfinding codeで固定します。
+Core仕様の互換性は文面だけではなく、`fixtures/core-cases.yml` と `fixtures/registry-cases.yml` の期待結果、および `spec/conformance.md` のfinding codeで固定します。
 
-JSON Schemaで表現できない次のようなグラフ整合性もValidator / Auditorの契約に含まれます。
+JSON Schemaで表現できない次のような整合性もValidator / Auditorの契約に含まれます。
 
+- registry lifecycle / type / relation参照整合性
 - lifecycleの参照・遷移整合性
 - relation inverse整合性
 - supersession cycle
