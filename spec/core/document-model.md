@@ -45,8 +45,8 @@ A localized companion MUST use a localization envelope rather than the PDM Docum
 ```yaml
 pdm_localization: "0.1"
 translation_of: sw-core-spec
-language: ja
-canonical_file: sw-core-spec.md
+locale: ja-JP
+canonical_file: docs/sw-core-spec.md
 canonical_updated_at: 2026-08-09
 ```
 
@@ -54,17 +54,19 @@ The localization envelope is validated by `schemas/localized-companion.schema.js
 
 Localized companions:
 
+- live outside the authoritative PDM document tree, normally under `l18n/{locale}/`;
 - are not members of the authoritative PDM document graph;
 - do not have their own `id`, `type`, `status`, lifecycle, owners, or authoritative relations;
 - inherit meaning and authority from the canonical document identified by `translation_of`;
 - MUST resolve `translation_of` to exactly one canonical PDM Document;
 - MUST NOT override canonical behavior when translation wording differs;
+- SHOULD mirror the canonical file's relative path beneath the locale root;
 - SHOULD record the canonical revision/date used for translation so drift can be detected;
 - MAY be marked stale by tooling when the canonical document changes after the recorded translation basis.
 
-For projects that choose English as canonical and Japanese as the maintained translation, the normal file pair is `subject-role.md` and `subject-role.ja.md` as defined in `spec/naming.md`.
+For Period projects, canonical documentation is English unless a project explicitly declares otherwise. Japanese localized companions normally mirror `docs/...` under `l18n/ja-JP/...` as defined in `spec/naming.md`.
 
-A Reader or Validator scanning a documentation directory MUST distinguish canonical PDM Documents from files carrying a localization envelope before applying document identity/type/lifecycle validation. Treating a localization companion as a second Document is a conformance error in the implementation, not a duplicate-document condition in the project.
+A Reader or Validator scanning a repository MUST distinguish the configured authoritative documentation roots from localization roots before graph construction. Treating a localized companion as a second PDM Document is an implementation conformance error, not a duplicate-document condition in the project.
 
 ## Type resolution
 
@@ -140,4 +142,4 @@ Parallel agents MUST:
 - singleton conflicts;
 - supersession-chain integrity;
 - source revision conflict detection;
-- localized companion envelope validity, canonical target resolution, naming, and translation drift detection.
+- localized companion envelope validity, canonical target resolution, path mirroring, and translation drift detection.
