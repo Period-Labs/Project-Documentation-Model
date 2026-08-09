@@ -36,6 +36,36 @@ relations: []
 - File names and paths MAY change without changing `id`.
 - Duplicate IDs are invalid.
 
+## Canonical content and localized companions
+
+A PDM Document has one canonical content representation for authority and graph interpretation. Projects MAY provide localized companion files for human readers without creating additional Documents.
+
+A localized companion MUST use a localization envelope rather than the PDM Document envelope:
+
+```yaml
+pdm_localization: "0.1"
+translation_of: sw-core-spec
+language: ja
+canonical_file: sw-core-spec.md
+canonical_updated_at: 2026-08-09
+```
+
+The localization envelope is validated by `schemas/localized-companion.schema.json`.
+
+Localized companions:
+
+- are not members of the authoritative PDM document graph;
+- do not have their own `id`, `type`, `status`, lifecycle, owners, or authoritative relations;
+- inherit meaning and authority from the canonical document identified by `translation_of`;
+- MUST resolve `translation_of` to exactly one canonical PDM Document;
+- MUST NOT override canonical behavior when translation wording differs;
+- SHOULD record the canonical revision/date used for translation so drift can be detected;
+- MAY be marked stale by tooling when the canonical document changes after the recorded translation basis.
+
+For projects that choose English as canonical and Japanese as the maintained translation, the normal file pair is `subject-role.md` and `subject-role.ja.md` as defined in `spec/naming.md`.
+
+A Reader or Validator scanning a documentation directory MUST distinguish canonical PDM Documents from files carrying a localization envelope before applying document identity/type/lifecycle validation. Treating a localization companion as a second Document is a conformance error in the implementation, not a duplicate-document condition in the project.
+
 ## Type resolution
 
 `type` MUST resolve to one entry in `registry/document-types.yml`.
@@ -57,6 +87,8 @@ A provisional document remains readable and indexable, but validation MUST emit 
 
 Document health is separate from lifecycle. `healthy`, `possibly_stale`, `stale` and `invalid` are computed audit results and MUST NOT be written into `status` merely to represent freshness. See `spec/core/health-and-staleness.md`.
 
+Localized companion freshness is translation drift, not Document lifecycle state or canonical Document health.
+
 ## Relations
 
 Relations form a directed graph. A relation has a registered kind, target document ID and optional evidence.
@@ -72,10 +104,14 @@ Relations MAY address managed collection items through structured `source_item` 
 
 Unknown relation kinds MUST use the provisional relation mechanism defined by the importer/audit contract and MUST be surfaced by audit rather than silently coerced to a known relation.
 
+Localized companions MUST NOT introduce authoritative PDM relations. Links inside translated prose remain ordinary content links unless the canonical document defines the corresponding relation.
+
 ## Content
 
 The body is human-readable content. Type definitions specify required sections, interpretation rules and update triggers.
 The metadata envelope is authoritative for machine processing; the body is authoritative for explanatory detail unless a type says otherwise.
+
+When canonical and localized wording conflict, canonical content controls interpretation. A translation defect SHOULD be repaired in the localized companion rather than by mutating canonical semantics to match the translation.
 
 ## Concurrency
 
@@ -87,7 +123,8 @@ Parallel agents MUST:
 4. append transition evidence rather than silently replacing lifecycle history;
 5. fail, rebase or request review when the source revision changed;
 6. avoid creating a second active document for a singleton role unless the type allows it;
-7. validate item-level revisions when modifying managed collection entries.
+7. validate item-level revisions when modifying managed collection entries;
+8. refresh or mark affected localized companions for review when canonical content changes materially.
 
 ## Minimum validation classes
 
@@ -102,4 +139,5 @@ Parallel agents MUST:
 - naming compliance;
 - singleton conflicts;
 - supersession-chain integrity;
-- source revision conflict detection.
+- source revision conflict detection;
+- localized companion envelope validity, canonical target resolution, naming, and translation drift detection.
