@@ -11,6 +11,8 @@ A specification is not operationally stable if different implementations can acc
 A conforming Reader MUST:
 
 - parse the PDM metadata envelope;
+- distinguish canonical PDM Documents from localized companions before graph construction;
+- parse localized companion metadata when present;
 - resolve registered document types and lifecycles;
 - preserve unknown fields it does not understand;
 - distinguish lifecycle status from computed health;
@@ -22,31 +24,40 @@ A conforming Reader MUST:
 A conforming Validator MUST additionally:
 
 - validate document metadata against `schemas/document.schema.json`;
+- validate localized companion metadata against `schemas/localized-companion.schema.json`;
 - validate the registry against `schemas/registry.schema.json`;
 - verify type-to-lifecycle references;
 - verify lifecycle initial, terminal and transition states exist;
 - verify inverse relation registrations are coherent;
 - verify each document status belongs to its document lifecycle;
 - verify managed item statuses belong to their item lifecycle;
-- enforce document ID uniqueness and relation target resolution.
+- enforce document ID uniqueness and relation target resolution;
+- verify each localized companion resolves `translation_of` to exactly one canonical PDM Document;
+- verify localized companion naming matches the canonical filename plus language suffix;
+- ensure localized companions are excluded from canonical document cardinality and identity checks.
 
 ### Auditor
 
 A conforming Auditor MUST additionally detect the Core graph findings defined below and reproduce the expectations in `fixtures/core-cases.yml`.
 
+Auditors SHOULD detect localized companion drift when the canonical document has changed after the translation basis recorded by the companion.
+
 ### Repairer
 
-A conforming Repairer MUST additionally respect `spec/audit-and-repair.md`: automatic repair is limited to deterministic, reversible metadata changes and MUST NOT rewrite substantive body content or delete history.
+A conforming Repairer MUST additionally respect `spec/audit-and-repair.md`: automatic repair is limited to deterministic, reversible metadata changes and MUST NOT rewrite substantive body content or delete history. Translation text MUST NOT be automatically regenerated as a Core repair merely from a drift finding unless a separate translation workflow explicitly authorizes it.
 
 ## Core finding codes
 
 Finding codes are stable machine-facing identifiers. Message wording MAY change without changing the code.
 
 - `PDM-SCHEMA-DOCUMENT-INVALID` — document envelope violates the document schema.
-- `PDM-SCHEMA-REGISTRY-INVALID` — registry violates the registry schema.
+- `PDM-SCHEMA-LOCALIZATION-INVALID` — localized companion envelope violates the localization schema.
 - `PDM-IDENTITY-DUPLICATE` — duplicate document ID exists in one documentation graph.
 - `PDM-TYPE-UNKNOWN` — a non-provisional document refers to an unregistered type.
 - `PDM-CLASSIFICATION-UNRESOLVED` — `provisional.unknown` remains unresolved.
+- `PDM-LOCALIZATION-TARGET-MISSING` — a localized companion cannot resolve its canonical `translation_of` target.
+- `PDM-LOCALIZATION-NAMING-NONCONFORMING` — a localized companion filename does not match the canonical filename/language rule.
+- `PDM-LOCALIZATION-STALE` — the canonical source changed after the recorded translation basis and translation review is required.
 - `PDM-RELATION-TARGET-MISSING` — authoritative relation target cannot be resolved.
 - `PDM-RELATION-INVERSE-MISSING` — a relation requiring inverse consistency lacks the inverse edge.
 - `PDM-SUPERSESSION-INVERSE-MISSING` — a supersession chain specifically lacks `superseded_by` / `supersedes` symmetry.
@@ -66,6 +77,8 @@ Finding codes are stable machine-facing identifiers. Message wording MAY change 
 - `PDM-CONCURRENCY-REGISTRY-REVISION-CHANGED` — type interpretation changed while work was in flight.
 
 Implementations MAY emit additional findings, but MUST NOT reuse a Core code for different semantics.
+
+Localized companion findings describe translation metadata/freshness only. They MUST NOT silently change canonical Document status, health, lifecycle, relations, or body content.
 
 ## Fixture contract
 
@@ -95,12 +108,14 @@ JSON Schema alone cannot express every registry invariant. A registry validator 
 9. type naming patterns are syntactically valid according to `spec/naming.md`;
 10. type stability and deprecation metadata satisfy `spec/core/document-type-definition.md`.
 
+Localized companions do not extend the document-type registry because they are representations of existing Documents rather than new DocumentTypes.
+
 ## Readiness for Core v0.1
 
 Core v0.1 is specification-ready when:
 
 - Core Markdown specifications are mutually consistent;
-- document and registry schemas exist;
+- document, localized-companion, and registry schemas exist;
 - machine-readable registry passes cross-validation;
 - valid and invalid fixtures cover identity, lifecycle, health, supersession, promotion, unknown knowledge and revision conflict;
 - at least three materially different projects have been mapped without requiring project-specific Core semantics;
