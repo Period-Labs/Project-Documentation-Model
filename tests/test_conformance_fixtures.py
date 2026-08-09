@@ -57,6 +57,7 @@ def set_path(value, dotted_path, replacement):
 
 CORE_CASES = load_yaml("fixtures/core-cases.yml")["cases"]
 REGISTRY_CASES = load_yaml("fixtures/registry-cases.yml")["cases"]
+TRANSLATION_REVISION_CASES = load_yaml("fixtures/translation-revision-cases.yml")["cases"]
 
 
 @pytest.mark.parametrize("case", CORE_CASES, ids=lambda case: case["id"])
@@ -84,6 +85,23 @@ def test_registry_fixture(case):
         set_path(registry, mutation["path"], mutation["value"])
 
     result = validate_registry(registry, root=ROOT)
+
+    assert result.result == case["expect"]
+    for code in case.get("findings") or []:
+        assert code in result.finding_codes
+
+
+@pytest.mark.parametrize("case", TRANSLATION_REVISION_CASES, ids=lambda case: case["id"])
+def test_translation_revision_fixture(case):
+    registry = load_registry(ROOT)
+    result = audit_graph(
+        case.get("documents"),
+        case.get("translations"),
+        registry,
+        execution_context=case.get("execution_context"),
+        computed=case.get("computed"),
+        root=ROOT,
+    )
 
     assert result.result == case["expect"]
     for code in case.get("findings") or []:
