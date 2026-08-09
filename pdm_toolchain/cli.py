@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+
+import yaml
+
+from .validator import ROOT, audit_graph, load_registry, validate_registry
+
+
+def _load_yaml(path: pathlib.Path):
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def cmd_validate(args):
+    root = pathlib.Path(args.root).resolve()
+    registry = load_registry(root)
+    result = validate_registry(registry, root=root)
+    print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2))
+    return 0 if result.result != "invalid" else 1
+
+
+def cmd_fixture(args):
+    root = pathlib.Path(args.root).resolve()
+    registry = load_registry(root)
+    fixtures = _load_yaml(root / "fixtures/core-cases.yml")
+    failures = []
+    for case in fixtures.get("cases") or []:
+        result = audit_graph(
+            case.get("documents"),
+            case.get("translations"),
+            registry,
+            execution_context=case.get("execution_context"),
+            computed=case.get("computed"),
+            root=root,
+        )
+        expected_codes = set(case.get("findings") or [])
+        actual_codes = set(result.finding_codes)
+        passed = result.result == case.get("expect") and expected_codes.issubset(actual_codes)
+        print(f"{'PASS' if passed else 'FAIL'} {case.get('id')} -> {result.result}")
+        if not passed:
+            failures.append({
+                "id": case.get("id"),
+                "expected": case.get("expect"),
+                "actual": result.as_dict(),
+            })
+    if failures:
+        print(json.dumps(failures, ensure_ascii=False, indent=2))
+        return 1
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="pdm")
+    parser.add_argument("--root", default=str(ROOT), help="PDM repository root")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    validate = subparsers.add_parser("validate", help="validate the current PDM registry")
+    validate.set_defaults(func=cmd_validate)
+
+    fixture = subparsers.add_parser("fixture", help="run normative Core fixture cases")
+    fixture.set_defaults(func=cmd_fixture)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
