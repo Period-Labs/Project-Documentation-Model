@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-registry_version: "0.1.1"
+registry_version: "0.1.2"
 
 lifecycles:
   knowledge:
@@ -131,17 +131,17 @@ document_types:
     repair: {strategies: [propose-supersession, mark-stale]}
 
   planning.roadmap:
-    version: "0.1.0"
+    version: "0.1.1"
     title: Roadmap
-    summary: Describes long-term direction and major sequencing.
+    summary: Describes long-term direction, major sequencing, and project-defined stages.
     kind: planning
     stability: stable
     lifecycle: planning
     cardinality: {scope: singleton}
     naming: {pattern: "{subject}-roadmap.md", subject_required: true}
-    sections: {required: [Direction, Horizons, Milestones, Dependencies]}
+    sections: {required: [Direction, Dependencies]}
     interpretation: {normative: false, precedence: latest-active}
-    update_policy: {review_cycle: P30D, triggers: [priority-changed, milestone-changed]}
+    update_policy: {review_cycle: P30D, triggers: [priority-changed, stage-changed]}
     relations: {allowed: [decomposes, depends_on, supersedes, informed_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update, propose-supersession]}
