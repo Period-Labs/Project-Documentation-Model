@@ -6,10 +6,12 @@ Planning is a family of document types rather than a directory.
 
 Planning documents describe future work and intent. They are not normative specifications.
 
+A planning document may be precise enough that the next execution step is obvious, but its existence, lifecycle state, or promotion relation does not by itself authorize execution. Execution authorization belongs to the surrounding project or organizational workflow unless a separate PDM contract explicitly models it.
+
 ## Types
 
 ### Roadmap
-- Purpose: Describe long-term direction and major milestones.
+- Purpose: Describe long-term direction and major phases.
 - Answers: Where are we going? In what order?
 - Does not answer: Detailed implementation steps.
 
@@ -40,3 +42,5 @@ Planning documents describe future work and intent. They are not normative speci
 ## Interpretation
 
 Document type determines interpretation. Storage location does not.
+
+Planning lifecycle and execution authority are separate concerns. Implementations MUST NOT infer permission to execute work solely from a planning document becoming active, promoted, approved as documentation, or otherwise structurally complete unless the project's execution policy explicitly says so.

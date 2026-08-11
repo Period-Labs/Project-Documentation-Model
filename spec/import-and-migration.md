@@ -77,6 +77,56 @@ Projects MAY adopt PDM incrementally.
 
 A project MAY mix adoption levels by document or type. PDM does not require a flag-day migration.
 
+## Restructuring existing documentation
+
+A project MAY choose a restructuring migration in which legacy material is preserved as source evidence while new canonical PDM documents are authored from its meaning rather than copied file-for-file.
+
+A restructuring migration SHOULD:
+
+1. inventory existing information before creating new canonical documents;
+2. classify information by meaning and authority rather than by legacy filename or directory;
+3. reconstruct current canonical documents from still-valid material;
+4. keep project-specific non-canonical material outside the canonical PDM graph when it is useful to retain but does not justify a registered document type;
+5. preserve legacy source material when needed for provenance, review, or historical interpretation;
+6. avoid inventing repository-local PDM types to work around a Core expressiveness gap; such gaps SHOULD be reported back to PDM Core;
+7. create a new canonical document only when it is needed to preserve a coherent lifecycle, relation, or authoritative narrative, rather than merely to mirror every legacy file.
+
+This profile permits many-to-one and one-to-many restructuring. A legacy document does not imply one canonical successor, and a canonical document may synthesize material from several legacy sources.
+
+## Legacy material outside the canonical graph
+
+Some retained material is useful evidence or project-specific context without being canonical Project Documentation. PDM does not require such material to become a document node merely because it is retained.
+
+Projects MAY keep migration records, raw legacy material, or project-specific reference material outside the canonical PDM graph. They MUST NOT invent a local registered type solely to force retained evidence into the graph.
+
+If retained material expresses a pattern that can be generalized across projects, the preferred path is to propose a Core type, relation, or guidance improvement and then apply that shared model back to the project.
+
+## Partial supersession and mixed legacy authority
+
+Whole-file lifecycle classification is not always appropriate for legacy material. A single legacy document may contain:
+
+- still-current requirements;
+- details retained only as reference;
+- assumptions superseded by later design;
+- unresolved or uncertain material.
+
+Migration SHOULD allow those parts to be split or restructured into different canonical destinations. A legacy file MAY therefore be retained as evidence even when only part of its content remains authoritative.
+
+The canonical graph MUST express the authority of the reconstructed documents, not pretend that the original file had one uniform lifecycle state when evidence shows otherwise.
+
+## Canonical documents and translation companions
+
+A project MAY maintain human-language translations of canonical PDM documents as a separate presentation surface.
+
+When it does:
+
+- one language/version MUST remain the canonical authority for the PDM graph;
+- translations MUST identify the canonical document they translate;
+- translations MUST NOT create independent lifecycle state, relations, cardinality, or document identity unless they are intentionally modeled as separate canonical documents;
+- divergence is resolved in favor of the canonical document and the translation is updated.
+
+Translation layout and locale naming are project or ecosystem conventions unless separately standardized by PDM.
+
 ## Legacy names and paths
 
 Non-conforming filenames are migration findings, not grounds for rejection.
@@ -132,7 +182,9 @@ At minimum, import SHOULD expose:
 - unresolved path-only reference;
 - managed collection without stable item IDs;
 - possible supersession;
-- possible duplicate active singleton.
+- possible duplicate active singleton;
+- retained non-canonical material that may represent a reusable Core pattern;
+- legacy material whose authority is mixed or only partially superseded.
 
 These findings MAY remain unresolved while the project operates at `observe` or `annotate` adoption level.
 
@@ -140,10 +192,11 @@ These findings MAY remain unresolved while the project operates at `observe` or 
 
 Migration is complete for a chosen conformance scope when:
 
-- all documents in scope have stable identity;
-- each is registered or explicitly provisional;
+- all canonical documents in scope have stable identity;
+- each canonical document is registered or explicitly provisional;
 - authoritative relations resolve by ID;
 - managed items have stable item addresses where required;
 - lifecycle states validate;
+- retained legacy/reference material has an explicit non-authoritative disposition when it remains in the repository;
 - unresolved findings are either resolved or explicitly accepted as provisional debt;
-- future PDM-aware reads do not need directory conventions to reconstruct document meaning.
+- future PDM-aware reads do not need directory conventions to reconstruct canonical document meaning.
