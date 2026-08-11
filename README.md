@@ -56,6 +56,7 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `spec/naming.md` — ID、slug、文書名、ファイル名、Translation Companion配置の命名規則
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
 - `spec/conformance.md` — Reader / Validator / Auditor / Repairer の適合条件と安定finding code
+- `spec/verification-and-evidence.md` — verification intent、実行Procedure、runtime Evidenceのauthority境界とBacklogへのフィードバック
 - `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
 - `spec/migration/` — 既存情報をProject Documentation / Asideへ再構成するMigration Profile
 - `spec/interop/open-knowledge-format.md` — Open Knowledge Format (OKF) とのinterchange / import / export互換性境界
@@ -74,7 +75,9 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 
 `status`は文書のライフサイクル、`health`は監査によって算出される信頼状態です。`stale`は文書statusとして使わず、`active + stale`のように独立して表現します。
 
-Backlogなど独立itemを持つ文書は、文書自身のlifecycleとitemのlifecycleを分けます。promotionはitem単位の構造化relationとして追跡します。
+Backlogなど独立itemを持つ文書は、文書自身のlifecycleとitemのlifecycleを分けます。promotionはitem単位の構造化relationとして追跡します。PR、Issue、TODO、会話、実行ログはBacklog item identityの代替ではなく、将来作業として保持する事項はmanaged itemまたは別のPlanning targetへreconcileします。
+
+Verificationでは、検証意図を`quality.test-plan`等のProject Documentationとして保持し、実行スクリプト／CI workflow等のVerification Procedureと、その実行ログ／report等のVerification ArtifactはDocumentation authorityから分離します。実行結果から恒久的な意味が得られた場合だけ、適切なDocumentTypeへ再構成します。
 
 正本Documentは一つのauthorityを持ちます。翻訳は別Documentを作らず、`translations/{locale}/...` のTranslation Companionとして `translation_of` で正本を参照します。Translation CompanionはPDM Document graph、cardinality、lifecycle、relation authorityには参加せず、正本との差分はtranslation driftとして扱います。
 

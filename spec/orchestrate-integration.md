@@ -130,6 +130,8 @@ When a task originates from a managed collection item, Orchestrate MUST address 
 
 Promotion, completion, cancellation and supersession that affect an item MUST update or propose updates to the source item lifecycle according to the registered `item_lifecycle`.
 
+A pull request, issue, TODO comment, chat message, execution note, or verification log MAY be evidence for such a lifecycle update but MUST NOT replace the managed item address.
+
 ## Parallel execution
 
 For parallel executors, Orchestrate MUST detect at least:
@@ -157,9 +159,30 @@ At minimum, it SHOULD check:
 - changed deployment procedure requiring runbook review;
 - validation evidence requiring test or acceptance documentation review;
 - new documents with unresolved relations;
-- canonical changes that make an associated Translation Companion stale.
+- canonical changes that make an associated Translation Companion stale;
+- explicitly identified unfinished or follow-up work that exists only in PR text, issue text, TODO comments, execution notes, chat/handoff text, or Verification Artifacts.
+
+For explicit unfinished or follow-up work intended to remain part of the project, completion review SHOULD propose one of:
+
+1. link to an existing managed Backlog item;
+2. create a new managed Backlog item;
+3. promote the work into an appropriate Planning target with structured promotion relations; or
+4. record an explicit rejection/cancellation/archive disposition where applicable.
+
+A merged PR, closed issue, green Verification Artifact, or executor statement of completion MUST NOT by itself force a Planning document or managed item to `completed`; the applicable completion criteria and lifecycle must be evaluated.
 
 The result MAY be a proposed PDM change set rather than an automatic write.
+
+## Verification execution boundary
+
+Orchestrate SHOULD preserve the boundary defined by `spec/verification-and-evidence.md`:
+
+- PDM Documents define verification intent and maintained project knowledge;
+- Verification Procedures are executable implementation artifacts;
+- Verification Artifacts are execution evidence;
+- durable meaning discovered from evidence is reconstructed into the appropriate DocumentType instead of treating the raw artifact as Documentation authority.
+
+Orchestrate MAY store or index procedure/evidence provenance, but doing so does not automatically add those artifacts to the PDM Document graph.
 
 ## Current Orchestrate adoption boundary
 
@@ -181,6 +204,6 @@ PDM defines the contract, not the Orchestrate command syntax. A conforming Orche
 - managed collection item addressing;
 - locale-aware Translation Companion presentation without authority duplication;
 - safe proposed updates;
-- completion-time documentation and translation-drift review.
+- completion-time documentation, future-work reconciliation, and translation-drift review.
 
 Exact CLI names remain an Orchestrate implementation concern.
