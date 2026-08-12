@@ -89,7 +89,11 @@ Migration-specific review SHOULD additionally confirm that:
 
 - no source was treated as authoritative merely by being copied unchanged;
 - no external-format field was silently treated as equivalent to a PDM semantic when the mapping is lossy or ambiguous;
-- stable PDM identity was not replaced by file-path identity during import.
+- stable PDM identity was not replaced by file-path identity during import;
+- active user-facing help, source comments, generated guidance, and configuration scaffolds do not continue to present preserved legacy material as current authority;
+- when the project has an executable validator or conformance command, first-party generators, templates, and scaffolded examples that claim to produce valid project configuration SHOULD be exercised through that validator where practical.
+
+The final two checks are a behavioral conformance sweep rather than document-shape validation. They are intended to catch migration drift that remains embedded in executable or generated surfaces after the canonical documentation graph has been reconstructed.
 
 If Translation Companions are present, validation SHOULD additionally confirm that they resolve their canonical targets, mirror the canonical relative path under the locale root, and are excluded from canonical identity/cardinality/lifecycle/relation checks.
 
@@ -133,7 +137,8 @@ Migration is ready for acceptance when:
 - preserved legacy material cannot be mistaken for current authority;
 - PDM validation passes or unresolved findings are explicitly recorded;
 - the Migration Report accounts for all reviewed source material;
-- any material interoperability loss or ambiguity is explicit.
+- any material interoperability loss or ambiguity is explicit;
+- known first-party generated artifacts or executable guidance that encode documented project rules have been included in the conformance sweep when practical.
 
 Translation completeness is not itself a migration acceptance requirement unless the project declares it as a project-specific delivery requirement. Translation drift or missing translations do not change canonical PDM authority.
 
