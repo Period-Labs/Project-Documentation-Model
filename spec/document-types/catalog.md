@@ -11,216 +11,138 @@ A document belongs to a type because of the role its information plays in the pr
 ## `provisional.unknown`
 
 ### Rationale
-
-PDM preserves information before interpretation. A newly discovered document must not be deleted, ignored, or forced into the nearest known type merely because classification is uncertain.
-
+PDM preserves information before interpretation.
 ### Purpose
-
-Retain a document as part of the reviewable Project Documentation surface while its correct registered type is unresolved.
-
+Retain a document while its correct registered type is unresolved.
 ### Non-purpose
-
 - It is not a permanent miscellaneous category.
-- It is not a way to bypass type requirements.
-- It does not make uncertain relations authoritative.
-
-### Examples
-
-- A legacy design document whose current role could be either specification or architecture decision.
-- A newly encountered recurring document family awaiting shared PDM review.
 
 ## `specification.core`
 
 ### Rationale
-
-Projects need an authoritative place for current behavioral rules and semantic invariants that implementation, tests, operations, and planning can depend on.
-
+Projects need an authoritative place for current behavioral rules and semantic invariants.
 ### Purpose
-
 Define normative project behavior, domain rules, system semantics, responsibility boundaries, or externally observable requirements.
-
 ### Non-purpose
-
 - It is not a task list or implementation plan.
-- It is not a record of why one historical choice was made when the decision itself is the primary information.
-- It is not a runbook for executing operational procedures.
-
-### Examples
-
-- Assignment lifecycle and invalid-transition rules.
-- Payment-state separation and settlement invariants.
-- Authentication and authorization boundaries.
 
 ## `architecture.decision`
 
 ### Rationale
-
-Some project knowledge is authoritative because a choice was made under explicit context and tradeoffs. Replacing that history with only the resulting specification loses the rationale required to revisit the choice safely.
-
+Material choices need their context and tradeoffs preserved.
 ### Purpose
-
 Record a material technical or architectural decision, the context that required it, and its consequences.
-
-### Non-purpose
-
-- It is not the complete current system specification.
-- It is not a brainstorming note containing undecided alternatives.
-- It is not a task plan for implementing the decision.
-
-### Examples
-
-- Choosing a single canonical payment adapter interface over provider-specific application flows.
-- Selecting append-only audit evidence instead of destructive history edits.
 
 ## `planning.roadmap`
 
 ### Rationale
-
-Long-term direction needs a stable project-level representation distinct from immediate execution plans and candidate backlog items.
-
+Long-term direction needs a stable project-level representation distinct from immediate execution plans.
 ### Purpose
-
 Describe major direction, horizons, sequencing, milestones, and strategic dependencies.
-
-### Non-purpose
-
-- It does not prescribe detailed implementation steps.
-- It does not guarantee that every candidate initiative will ship.
-- It is not a release-specific checklist.
-
-### Examples
-
-- A product roadmap covering MVP, operational hardening, and multi-facility expansion horizons.
-- A platform roadmap sequencing validator, Orchestrate integration, and automated repair capabilities.
 
 ## `planning.milestone`
 
 ### Rationale
-
-Projects need measurable checkpoints that can be completed independently of the broader roadmap and that remain more stable than an ad-hoc task list.
-
+Projects need measurable checkpoints that can be completed independently of the broader roadmap.
 ### Purpose
-
 Define a bounded checkpoint with an objective, completion criteria, dependencies, and current lifecycle state.
-
-### Non-purpose
-
-- It is not a broad direction statement.
-- It is not a detailed implementation procedure.
-- It is not a collection of unrelated candidate tasks.
-
-### Examples
-
-- "Production readiness review completed with all release gates satisfied."
-- "PDM Core v0.1 specification-ready."
 
 ## `planning.plan`
 
 ### Rationale
-
-A bounded objective often requires an explicit execution sequence, assumptions, and completion condition that should not be mixed into normative specifications.
-
+A bounded objective often requires an explicit execution sequence separate from normative specifications.
 ### Purpose
-
 Describe how a defined objective will be achieved, including scope, steps, dependencies, and completion criteria.
-
-### Non-purpose
-
-- It is not the authoritative statement of product behavior.
-- It is not a permanent record of all future work.
-- It is not an operational recovery procedure intended for repeated use.
-
-### Examples
-
-- A migration plan for replacing one persistence model with another.
-- A rollout plan for introducing a new authentication mechanism.
 
 ## `planning.release-plan`
 
 ### Rationale
-
-A release combines scope, sequencing, verification gates, rollback expectations, and a terminal completion decision. These concerns need a release-specific planning boundary.
-
+A release combines scope, sequencing, verification gates, rollback expectations, and a terminal completion decision.
 ### Purpose
-
 Define what is included in a release, the order of release actions, acceptance gates, rollback behavior, and completion conditions.
-
-### Non-purpose
-
-- It is not a long-term roadmap.
-- It is not a reusable deployment runbook.
-- It is not the canonical source of the product behaviors being released.
-
-### Examples
-
-- A production release plan for an MVP including staging acceptance, deployment, smoke checks, and rollback gates.
-- A versioned library release plan covering compatibility checks and publication sequence.
 
 ## `planning.backlog`
 
 ### Rationale
-
-Candidate work must remain visible without being mistaken for committed scope. A living backlog also requires item identity and lifecycle independent of the Backlog document itself.
-
+Candidate work must remain visible without being mistaken for committed scope.
 ### Purpose
-
-Maintain individually addressable candidate work items and track their acceptance, scheduling, promotion, completion, rejection, or archival.
-
-### Non-purpose
-
-- Inclusion does not guarantee implementation.
-- Backlog item lifecycle must not be used as the Backlog document lifecycle.
-- It is not a substitute for the target Plan, Milestone, or Release Plan after promotion.
-
-### Examples
-
-- Audit findings awaiting prioritization.
-- Candidate feature work that may later be promoted into a release plan.
-- Technical debt items requiring explicit disposition.
+Maintain individually addressable candidate work items and track their disposition.
 
 ## `operations.runbook`
 
 ### Rationale
-
-Repeatable operational actions require precise preconditions, procedure, verification, and recovery behavior. Mixing those instructions into design documentation makes both maintenance and incident response less reliable.
-
+Repeatable operational actions require precise preconditions, procedure, verification, and recovery behavior.
 ### Purpose
-
-Provide an executable human/agent procedure for a repeatable operational activity, including verification and recovery.
-
-### Non-purpose
-
-- It is not a one-time implementation plan.
-- It is not the product specification that defines why the operation exists.
-- It is not a raw command transcript or machine-specific shell history.
-
-### Examples
-
-- Deployment and rollback procedure.
-- Database backup and restore procedure.
-- Incident recovery procedure for a known failure mode.
+Provide an executable human/agent procedure for a repeatable operational activity.
 
 ## `quality.test-plan`
 
 ### Rationale
+Validation intent must be explicit and traceable to the behaviors it verifies.
+### Purpose
+Define validation scope, preconditions, cases, required evidence, and acceptance criteria.
 
-Validation intent must be explicit and traceable to the behaviors it verifies rather than existing only as implementation-specific test code or transient QA notes.
+## `reporting.progress`
+
+### Rationale
+
+Implementation state and stakeholder-visible progress are not the same representation. A project may have detailed plans, commits, tests, and release records while a non-developer still cannot answer the practical questions: where are we on the roadmap, and what can now be done that could not be done before?
+
+PDM therefore treats stakeholder reporting as a projection of authoritative project state rather than as an independent narrative. A progress report should be derivable from roadmap position, completed or validated work, and evidence.
 
 ### Purpose
 
-Define validation scope, preconditions, cases, required evidence, and acceptance criteria for project behavior or release readiness.
+Report verified progress in non-implementation terms by connecting a roadmap position to newly achieved capabilities, their practical impact, remaining limitations, and supporting evidence.
+
+The primary transformation is:
+
+`Roadmap / Milestone / Plan -> verified achievement -> capability -> stakeholder report`
+
+The report SHOULD emphasize capabilities rather than code changes. For example, "Stripe PayPay provider implemented" may support the capability statement "PayPay payments can now be integrated through the common payment layer."
+
+### Required sections
+
+- **Roadmap Position** — the roadmap horizon, milestone, release, or bounded plan whose progress is being reported.
+- **Achieved Capabilities** — what is now possible as a consequence of verified work.
+- **Stakeholder Impact** — who benefits and what practical behavior, operation, or decision has changed.
+- **Remaining** — material limitations, incomplete scope, or the next roadmap boundary; absence of this section must never imply full project completion.
+- **Evidence** — tests, verification records, implementation references, releases, or other evidence supporting the capability claim.
 
 ### Non-purpose
 
-- It is not the test implementation itself.
-- It is not a dated test execution report.
-- It is not a product specification; it validates specifications and other authoritative behavior.
+- It is not a changelog or commit summary.
+- It is not a substitute for a Roadmap, Milestone, Plan, Release Plan, specification, or Test Plan.
+- It must not claim a capability merely because implementation work exists; the claim needs appropriate evidence.
+- It must not translate technical work into an exaggerated business outcome that the evidence does not establish.
+- It is not restricted to software projects; any PDM project may report achieved capabilities from its roadmap and evidence.
+
+### Relations
+
+A Progress Report SHOULD use `reports_on` to identify the Roadmap, Milestone, Plan, or Release Plan being projected. It SHOULD use `evidenced_by` for the sources that substantiate capability claims.
+
+The inverse relations (`reported_by`, `evidences`) allow tooling to discover reports from planning documents and evidence sources.
+
+### Generation guidance
+
+An agent generating a Progress Report SHOULD:
+
+1. resolve the relevant Roadmap position;
+2. identify work completed or validated since the previous reporting boundary;
+3. require evidence before presenting a capability as achieved;
+4. translate implementation facts into externally understandable capabilities without losing scope or conditions;
+5. state material remaining work explicitly;
+6. retain traceability back to the technical source documents.
+
+This structure is intended to support future automated reporting such as "what changed since the previous report?" and "which roadmap capabilities became available this period?" without requiring stakeholders to interpret implementation documents.
 
 ### Examples
 
-- Browser acceptance coverage across worker, facility, and admin roles.
-- Security test plan for permission-denied and 2FA flows.
-- Release acceptance matrix linking required scenarios to evidence.
+| Technical evidence | Stakeholder-readable capability |
+| --- | --- |
+| Payment Provider interface implemented and validated | Payment providers can be changed behind a common integration boundary. |
+| Stripe PayPay adapter implemented and verified | PayPay can now be integrated through the payment adapter. |
+| Fixture/session tooling validated | Representative scenarios can now be reproduced for acceptance testing. |
+| Deployment access-mode behavior verified | Environment access can now be managed according to its intended exposure level. |
 
 ## Classification guidance
 
@@ -237,6 +159,7 @@ When several types appear plausible, classify by the primary question the inform
 | What candidate work exists and what is its disposition? | `planning.backlog` |
 | How do we repeatedly operate or recover this system? | `operations.runbook` |
 | How do we verify behavior or acceptance? | `quality.test-plan` |
+| Where are we on the roadmap, and what verified capability is now available to stakeholders? | `reporting.progress` |
 | We know it belongs in Project Documentation but cannot classify it safely yet. | `provisional.unknown` |
 
 If one source answers multiple primary questions, Migration SHOULD reconstruct it into multiple documents instead of forcing the whole source into one type.
