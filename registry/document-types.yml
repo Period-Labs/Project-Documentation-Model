@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-registry_version: "0.1.1"
+registry_version: "0.1.2"
 
 lifecycles:
   knowledge:
@@ -41,42 +41,26 @@ health:
   source: spec/core/health-and-staleness.md
 
 relation_types:
-  depends_on:
-    inverse: required_by
-    acyclic: true
-  required_by:
-    inverse: depends_on
-  implements:
-    inverse: implemented_by
-  implemented_by:
-    inverse: implements
-  decomposes:
-    inverse: decomposed_from
-  decomposed_from:
-    inverse: decomposes
-  supersedes:
-    inverse: superseded_by
-    acyclic: true
-    lifecycle_effect:
-      target_status: superseded
-  superseded_by:
-    inverse: supersedes
-  promoted_from:
-    inverse: promoted_to
-  promoted_to:
-    inverse: promoted_from
-  informs:
-    inverse: informed_by
-  informed_by:
-    inverse: informs
-  validates:
-    inverse: validated_by
-  validated_by:
-    inverse: validates
-  conflicts_with:
-    symmetric: true
-  related_to:
-    symmetric: true
+  depends_on: {inverse: required_by, acyclic: true}
+  required_by: {inverse: depends_on}
+  implements: {inverse: implemented_by}
+  implemented_by: {inverse: implements}
+  decomposes: {inverse: decomposed_from}
+  decomposed_from: {inverse: decomposes}
+  supersedes: {inverse: superseded_by, acyclic: true, lifecycle_effect: {target_status: superseded}}
+  superseded_by: {inverse: supersedes}
+  promoted_from: {inverse: promoted_to}
+  promoted_to: {inverse: promoted_from}
+  informs: {inverse: informed_by}
+  informed_by: {inverse: informs}
+  validates: {inverse: validated_by}
+  validated_by: {inverse: validates}
+  reports_on: {inverse: reported_by}
+  reported_by: {inverse: reports_on}
+  evidences: {inverse: evidenced_by}
+  evidenced_by: {inverse: evidences}
+  conflicts_with: {symmetric: true}
+  related_to: {symmetric: true}
 
 common_fields:
   required: [pdm_version, id, name, slug, type, status, created_at, updated_at, owners, relations]
@@ -142,7 +126,7 @@ document_types:
     sections: {required: [Direction, Horizons, Milestones, Dependencies]}
     interpretation: {normative: false, precedence: latest-active}
     update_policy: {review_cycle: P30D, triggers: [priority-changed, milestone-changed]}
-    relations: {allowed: [decomposes, depends_on, supersedes, informed_by, related_to]}
+    relations: {allowed: [decomposes, depends_on, supersedes, informed_by, reported_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update, propose-supersession]}
 
@@ -158,7 +142,7 @@ document_types:
     sections: {required: [Objective, Completion Criteria, Dependencies, Status]}
     interpretation: {normative: false, precedence: latest-active}
     update_policy: {review_cycle: P14D, triggers: [completion-state-changed, dependency-changed]}
-    relations: {allowed: [decomposed_from, decomposes, depends_on, promoted_from, supersedes, related_to]}
+    relations: {allowed: [decomposed_from, decomposes, depends_on, promoted_from, supersedes, reported_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update]}
 
@@ -174,7 +158,7 @@ document_types:
     sections: {required: [Objective, Scope, Steps, Dependencies, Completion]}
     interpretation: {normative: false, precedence: latest-active}
     update_policy: {review_cycle: P14D, triggers: [scope-changed, dependency-changed, completion-state-changed]}
-    relations: {allowed: [implements, depends_on, promoted_from, supersedes, related_to]}
+    relations: {allowed: [implements, depends_on, promoted_from, supersedes, reported_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update, propose-supersession]}
 
@@ -190,7 +174,7 @@ document_types:
     sections: {required: [Release Scope, Sequence, Gates, Rollback, Completion]}
     interpretation: {normative: false, precedence: latest-active}
     update_policy: {review_cycle: P7D, triggers: [scope-changed, release-state-changed, dependency-changed]}
-    relations: {allowed: [implements, depends_on, promoted_from, supersedes, related_to]}
+    relations: {allowed: [implements, depends_on, promoted_from, supersedes, reported_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update, propose-supersession]}
 
@@ -240,6 +224,23 @@ document_types:
     sections: {required: [Scope, Preconditions, Cases, Evidence, Acceptance Criteria]}
     interpretation: {normative: true, precedence: latest-active}
     update_policy: {review_cycle: P30D, triggers: [behavior-changed, acceptance-criteria-changed]}
-    relations: {allowed: [validates, depends_on, supersedes, related_to]}
+    relations: {allowed: [validates, depends_on, supersedes, evidenced_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update]}
+
+  reporting.progress:
+    version: "0.1.0"
+    title: Progress Report
+    summary: Projects verified project progress into stakeholder-readable capabilities and remaining work.
+    kind: reporting
+    stability: stable
+    lifecycle: knowledge
+    cardinality: {scope: many}
+    naming: {pattern: "{date}-{subject}-progress-report.md", subject_required: true}
+    sections:
+      required: [Roadmap Position, Achieved Capabilities, Stakeholder Impact, Remaining, Evidence]
+    interpretation: {normative: false, precedence: chronological}
+    update_policy: {review_cycle: null, triggers: [milestone-completed, capability-validated, report-requested]}
+    relations: {allowed: [reports_on, evidenced_by, depends_on, related_to]}
+    validation: {severity_on_stale: warning}
+    repair: {strategies: [propose-roadmap-link, propose-evidence-link]}
