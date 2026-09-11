@@ -4,7 +4,7 @@
 
 PDM must support project work performed by multiple human and AI executors without allowing each executor to reconstruct project truth independently. Orchestrate therefore consumes PDM as a typed, revision-aware documentation graph rather than as an unstructured directory of Markdown files.
 
-This contract implements the principles **Explicit over implicit**, **Detect before break**, **Human and machine parity**, and **Revision-aware collaboration**.
+This contract implements the principles **Explicit over implicit**, **Detect before break**, **Human and machine parity**, **Revision-aware collaboration**, and **Recoverable development**.
 
 ## Scope
 
@@ -147,6 +147,26 @@ Translation Companion writes SHOULD also detect overlapping writes to the same l
 
 Detection does not require automatic conflict resolution.
 
+## Development continuity contract
+
+A PDM-aware Orchestrate integration SHOULD preserve the boundary defined by `spec/development-continuity.md`.
+
+For active or unfinished Work, Orchestrate SHOULD be able to determine or surface as unknown:
+
+- durable Work identity;
+- current intent and governing PDM context;
+- latest reliable checkpoint or recovery boundary;
+- completed versus incomplete scope;
+- verified versus unverified scope;
+- interruption, blocker, failure, or uncertainty state;
+- next safe action or the observation/decision required before continuation.
+
+Actor/session lifetime MUST NOT be treated as Work lifetime.
+
+Executor self-report MUST NOT be the sole completion authority. Orchestrate SHOULD support independent Evaluation and a separate Integration decision where the applicable workflow requires them.
+
+Cross-project Repositories views MAY cache and project this information but MUST NOT become a second project-local authority. Any such projection SHOULD be disposable and rebuildable.
+
 ## Context completion review
 
 At executor completion, Orchestrate SHOULD evaluate whether execution implies documentation updates.
@@ -204,6 +224,7 @@ PDM defines the contract, not the Orchestrate command syntax. A conforming Orche
 - managed collection item addressing;
 - locale-aware Translation Companion presentation without authority duplication;
 - safe proposed updates;
+- development-continuity and recovery-state inspection;
 - completion-time documentation, future-work reconciliation, and translation-drift review.
 
 Exact CLI names remain an Orchestrate implementation concern.
