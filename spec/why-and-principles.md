@@ -16,6 +16,7 @@ PDM SHOULD prevent or surface at least these failure modes:
 - the reason for a decision disappears and the same question is repeatedly reopened;
 - parallel executors act on different revisions without noticing;
 - project-specific implicit knowledge remains trapped in one person or conversation;
+- active development becomes unrecoverable because intent, partial progress, verification status, or next action exists only in an expired session or one Actor's memory;
 - a new kind of document cannot be represented without changing hard-coded application logic.
 
 ## Vision
@@ -28,6 +29,7 @@ A mature PDM project is one in which a human or tool can determine, from the doc
 - why each important decision exists and what it affects;
 - which documents may have become stale after a change;
 - what context an executor should read before acting;
+- what unfinished Work exists and how another Actor can safely resume it;
 - whether parallel work used incompatible revisions;
 - what documentation should be reviewed after implementation or verification;
 - how an unfamiliar document can be preserved and classified without information loss.
@@ -75,6 +77,10 @@ The core model does not depend on a programming language, framework, project-man
 ### Revision-aware collaboration
 
 Parallel work records or verifies the revisions on which it depends and detects when those revisions change before integration.
+
+### Recoverable development
+
+Active Work SHOULD survive replacement of its current human, agent, workstation, or session. Incomplete, interrupted, blocked, and uncertain states are valid states when they truthfully represent the project. The model SHOULD preserve enough durable meaning for another Actor to determine the latest reliable state and the next safe action.
 
 ## Derivation requirement
 
