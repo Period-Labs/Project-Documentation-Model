@@ -67,6 +67,7 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `fixtures/core-cases.yml` — Document graphのvalid / warning / invalid適合性fixture
 - `fixtures/registry-cases.yml` — Registry cross-validationの適合性fixture
 - `spec/document-types/catalog.md` — 初期DocumentType全型のRationale / Purpose / Non-purpose / examples
+- `spec/document-types/design-dialogue.md` — 設計探索・矛盾・未解決事項・採否と正本化経路を非正本の履歴として保持するDesign Dialogue仕様
 - `spec/document-types/` — 文書型群の人間向け解説
 
 ## Design principle
