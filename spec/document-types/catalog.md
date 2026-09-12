@@ -17,6 +17,18 @@ Retain a document while its correct registered type is unresolved.
 ### Non-purpose
 - It is not a permanent miscellaneous category.
 
+## `design.dialogue`
+
+### Rationale
+Design reasoning must remain reviewable without making exploratory statements authoritative.
+### Purpose
+Preserve a bounded design exploration, including competing proposals, contradictions, unresolved questions, outcomes and the path by which accepted meaning was canonicalized.
+### Non-purpose
+- It is not a canonical specification, raw conversation log or execution plan.
+- Accepted normative outcomes must be extracted into the appropriate authoritative DocumentType.
+
+See `spec/document-types/design-dialogue.md` for the complete contract.
+
 ## `specification.core`
 
 ### Rationale
@@ -150,6 +162,7 @@ When several types appear plausible, classify by the primary question the inform
 
 | Question | Type |
 | --- | --- |
+| What was explored, rejected, left unresolved, and where was the accepted design canonicalized? | `design.dialogue` |
 | What must the project/system do or mean? | `specification.core` |
 | Why was this technical choice made? | `architecture.decision` |
 | Where are we going over multiple horizons? | `planning.roadmap` |
