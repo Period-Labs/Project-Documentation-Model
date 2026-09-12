@@ -8,6 +8,22 @@ PDM therefore treats development continuity as durable project knowledge when lo
 
 This specification derives from **Explicit over implicit**, **History over overwrite**, **Detect before break**, **Human and machine parity**, and **Revision-aware collaboration**.
 
+## Grand rules
+
+### Anywhere Continuity
+
+Development continuity MUST NOT depend on a particular place, workstation, workstation-local state, or one Actor's private memory.
+
+When an authorized operator has Web access to the development control plane, project knowledge SHOULD be sufficient to determine the current development state and the next safe work that can be continued or delegated. Operations that inherently require a particular physical device MAY remain device-bound, but their intent, status, prerequisites, and recovery path MUST remain externally recoverable.
+
+### Actor Replaceability
+
+Development continuity MUST NOT depend on one particular human, AI agent, automation process, session, or workstation remaining available.
+
+Another authorized Actor SHOULD be able to reconstruct enough durable project meaning to continue, evaluate, integrate, defer, or explicitly settle unfinished Work.
+
+Together these rules establish the higher-order objective: **development remains continuable independent of place and Actor**.
+
 ## Continuity objective
 
 A conforming Project Repository SHOULD allow an unfamiliar but authorized Actor to determine, without relying on private memory or an expired conversation:
