@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-registry_version: "0.1.2"
+registry_version: "0.1.3"
 
 lifecycles:
   knowledge:
@@ -61,6 +61,10 @@ relation_types:
   evidenced_by: {inverse: evidences}
   conflicts_with: {symmetric: true}
   related_to: {symmetric: true}
+  explores: {inverse: explored_by}
+  explored_by: {inverse: explores}
+  resolves: {inverse: resolved_by}
+  resolved_by: {inverse: resolves}
 
 common_fields:
   required: [pdm_version, id, name, slug, type, status, created_at, updated_at, owners, relations]
@@ -244,3 +248,20 @@ document_types:
     relations: {allowed: [reports_on, evidenced_by, depends_on, related_to]}
     validation: {severity_on_stale: warning}
     repair: {strategies: [propose-roadmap-link, propose-evidence-link]}
+
+
+  design.dialogue:
+    version: "0.1.0"
+    title: Design Dialogue
+    summary: Preserves design exploration, competing proposals, contradictions, unresolved questions and their resolution path without becoming the canonical specification.
+    kind: design
+    stability: provisional
+    lifecycle: knowledge
+    cardinality: {scope: many}
+    naming: {pattern: "{date}-{subject}-design-dialogue.md", subject_required: true}
+    sections: {required: [Context, Question, Exploration, Outcomes, Canonicalization]}
+    interpretation: {normative: false, precedence: chronological}
+    update_policy: {review_cycle: null, triggers: [design-question-opened, proposal-added, contradiction-found, outcome-decided, canonicalized]}
+    relations: {allowed: [explores, resolves, informs, conflicts_with, supersedes, related_to]}
+    validation: {severity_on_stale: warning}
+    repair: {strategies: [propose-canonicalization-link, propose-decision-extraction, propose-unresolved-question]}
