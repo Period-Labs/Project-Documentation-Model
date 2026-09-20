@@ -66,6 +66,21 @@ A bounded objective often requires an explicit execution sequence separate from 
 ### Purpose
 Describe how a defined objective will be achieved, including scope, steps, dependencies, and completion criteria.
 
+## `planning.work-breakdown`
+
+### Rationale
+An accepted plan can still be too coarse for multiple developers or agents to execute safely. A shared work-package decomposition reduces overlap and omission without turning PDM into a task-management system.
+
+### Purpose
+Decompose an accepted objective or plan into bounded work packages, dependencies, and completion mappings.
+
+### Non-purpose
+- It is not a TODO list, sprint board, Issue tracker, or execution-status authority.
+- Work-package codes are local structural references, not managed PDM collection-item identities.
+- Candidate work belongs in `planning.backlog`; execution sequencing belongs in `planning.plan`.
+
+See `spec/document-types/work-breakdown.md` for the complete contract.
+
 ## `planning.release-plan`
 
 ### Rationale
@@ -168,6 +183,7 @@ When several types appear plausible, classify by the primary question the inform
 | Where are we going over multiple horizons? | `planning.roadmap` |
 | What measurable checkpoint defines progress? | `planning.milestone` |
 | How will we achieve this bounded objective? | `planning.plan` |
+| How is an accepted plan decomposed into bounded work packages and dependencies? | `planning.work-breakdown` |
 | What exactly will this release do, verify, and roll back? | `planning.release-plan` |
 | What candidate work exists and what is its disposition? | `planning.backlog` |
 | How do we repeatedly operate or recover this system? | `operations.runbook` |
