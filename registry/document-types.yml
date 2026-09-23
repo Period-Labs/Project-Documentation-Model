@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-registry_version: "0.1.4"
+registry_version: "0.1.5"
 
 lifecycles:
   knowledge:
@@ -244,6 +244,25 @@ document_types:
     sections: {required: [Scope, Preconditions, Cases, Evidence, Acceptance Criteria]}
     interpretation: {normative: true, precedence: latest-active}
     update_policy: {review_cycle: P30D, triggers: [behavior-changed, acceptance-criteria-changed]}
+    relations: {allowed: [validates, depends_on, supersedes, evidenced_by, related_to]}
+    validation: {severity_on_stale: error}
+    repair: {strategies: [mark-stale, propose-update]}
+
+  quality.verification-runbook:
+    version: "0.1.0"
+    title: Verification Runbook
+    summary: Defines a self-contained human or agent procedure for reproducible manual acceptance verification.
+    kind: quality
+    stability: stable
+    lifecycle: knowledge
+    cardinality: {scope: many}
+    naming: {pattern: "{subject}-verification-runbook.md", subject_required: true}
+    sections:
+      required: [Purpose, Target, Preconditions, Access References, Test Data, Procedure, Expected Results, Evidence, Cleanup and Recovery, Acceptance]
+    interpretation: {normative: true, precedence: latest-active}
+    update_policy:
+      review_cycle: P30D
+      triggers: [behavior-changed, verification-path-changed, environment-changed, fixture-changed, access-model-changed]
     relations: {allowed: [validates, depends_on, supersedes, evidenced_by, related_to]}
     validation: {severity_on_stale: error}
     repair: {strategies: [mark-stale, propose-update]}
