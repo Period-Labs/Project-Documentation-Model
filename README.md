@@ -56,7 +56,7 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `spec/naming.md` — ID、slug、文書名、ファイル名、Translation Companion配置の命名規則
 - `spec/audit-and-repair.md` — 更新漏れ、不整合、未知文書の検出と修復
 - `spec/conformance.md` — Reader / Validator / Auditor / Repairer の適合条件と安定finding code
-- `spec/verification-and-evidence.md` — verification intent、実行Procedure、runtime Evidenceのauthority境界とBacklogへのフィードバック
+- `spec/verification-and-evidence.md` — verification intent、Static / Unit / Integration / Playwright / Human E2E の標準レイヤ、Procedure、runtime Evidenceのauthority境界とBacklogへのフィードバック
 - `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
 - `spec/migration/` — 既存情報をProject Documentation / Asideへ再構成するMigration Profile
 - `spec/interop/open-knowledge-format.md` — Open Knowledge Format (OKF) とのinterchange / import / export互換性境界
@@ -69,6 +69,7 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `spec/document-types/catalog.md` — 初期DocumentType全型のRationale / Purpose / Non-purpose / examples
 - `spec/document-types/design-dialogue.md` — 設計探索・矛盾・未解決事項・採否と正本化経路を非正本の履歴として保持するDesign Dialogue仕様
 - `spec/document-types/work-breakdown.md` — 採用済みPlanを実装可能なWork Packageへ分解するWBS仕様（タスク管理の正本にはしない）
+- `spec/document-types/verification-runbook.md` — Human E2E / manual acceptance を、機密値以外は単一文書だけで再現できる自己完結型Verification Runbook仕様
 - `spec/document-types/` — 文書型群の人間向け解説
 
 ## Design principle
