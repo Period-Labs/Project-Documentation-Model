@@ -109,6 +109,22 @@ Validation intent must be explicit and traceable to the behaviors it verifies.
 ### Purpose
 Define validation scope, preconditions, cases, required evidence, and acceptance criteria.
 
+## `quality.verification-runbook`
+
+### Rationale
+Required Human E2E and acceptance verification must remain reproducible after the original implementer, conversation, or browser state is gone.
+
+### Purpose
+Define a self-contained manual verification procedure with exact target, preconditions, access references, test data, ordered steps, expected results, evidence, cleanup/recovery, and acceptance conditions.
+
+### Non-purpose
+- It is not a substitute for `quality.test-plan`, which defines verification intent and acceptance scope.
+- It is not runtime evidence from one verification execution.
+- It is not an operational/recovery runbook whose primary purpose is operating the system.
+- It must not embed credentials or secret values.
+
+See `spec/document-types/verification-runbook.md` for the complete contract.
+
 ## `reporting.progress`
 
 ### Rationale
@@ -188,6 +204,7 @@ When several types appear plausible, classify by the primary question the inform
 | What candidate work exists and what is its disposition? | `planning.backlog` |
 | How do we repeatedly operate or recover this system? | `operations.runbook` |
 | How do we verify behavior or acceptance? | `quality.test-plan` |
+| How do we execute a required Human E2E or manual acceptance check without reconstructing context? | `quality.verification-runbook` |
 | Where are we on the roadmap, and what verified capability is now available to stakeholders? | `reporting.progress` |
 | We know it belongs in Project Documentation but cannot classify it safely yet. | `provisional.unknown` |
 
