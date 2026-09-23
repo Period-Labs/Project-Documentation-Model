@@ -6,6 +6,7 @@ import pathlib
 
 import yaml
 
+from .content_validator import validate_document_file
 from .validator import ROOT, audit_graph, load_registry, validate_registry
 
 
@@ -16,6 +17,20 @@ def _load_yaml(path: pathlib.Path):
 def cmd_validate(args):
     root = pathlib.Path(args.root).resolve()
     registry = load_registry(root)
+
+    if args.paths:
+        results = []
+        invalid = False
+        for value in args.paths:
+            path = pathlib.Path(value)
+            if not path.is_absolute():
+                path = (pathlib.Path.cwd() / path).resolve()
+            result = validate_document_file(path, registry, root=root)
+            results.append({"path": str(path), **result.as_dict()})
+            invalid = invalid or result.result == "invalid"
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+        return 1 if invalid else 0
+
     result = validate_registry(registry, root=root)
     print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2))
     return 0 if result.result != "invalid" else 1
@@ -56,7 +71,11 @@ def main(argv=None):
     parser.add_argument("--root", default=str(ROOT), help="PDM repository root")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    validate = subparsers.add_parser("validate", help="validate the current PDM registry")
+    validate = subparsers.add_parser(
+        "validate",
+        help="validate the current PDM registry or one or more managed Markdown documents",
+    )
+    validate.add_argument("paths", nargs="*", help="managed Markdown document paths")
     validate.set_defaults(func=cmd_validate)
 
     fixture = subparsers.add_parser("fixture", help="run normative Core fixture cases")
