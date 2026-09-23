@@ -23,7 +23,10 @@ A conforming Reader MUST:
 
 A conforming Validator MUST additionally:
 
+- parse managed Markdown document front matter and body structure;
 - validate document metadata against `schemas/document.schema.json`;
+- enforce registered `sections.required` against Markdown headings and reject empty required sections;
+- enforce declarative `validation.content.required_markers` rules when a DocumentType defines them;
 - validate translation companion metadata against `schemas/translation-companion.schema.json`;
 - validate the registry against `schemas/registry.schema.json`;
 - verify type-to-lifecycle references;
@@ -62,6 +65,15 @@ Finding codes are stable machine-facing identifiers. Message wording MAY change 
 - `PDM-REGISTRY-NAMING-INVALID` — a registered naming pattern is not valid under `spec/naming.md`.
 - `PDM-REGISTRY-TYPE-DEFINITION-INVALID` — a type definition violates the semantic contract in `spec/core/document-type-definition.md` after schema validation.
 
+### Document content
+
+- `PDM-CONTENT-FRONT-MATTER-MISSING` — a managed Markdown document does not expose the required YAML metadata envelope.
+- `PDM-CONTENT-FRONT-MATTER-INVALID` — YAML front matter cannot be parsed as a mapping.
+- `PDM-CONTENT-REQUIRED-SECTION-MISSING` — a section required by the resolved DocumentType is absent from the Markdown body.
+- `PDM-CONTENT-REQUIRED-SECTION-EMPTY` — a required section exists but has no substantive body content.
+- `PDM-CONTENT-REQUIRED-MARKER-MISSING` — a declarative content rule requires at least one execution marker but none is present.
+- `PDM-CONTENT-TARGET-LOCATOR-MISSING` — a Verification Runbook Target section does not contain a usable URL, route, screen, device, command, or equivalent configured locator.
+
 ### Document graph
 
 - `PDM-IDENTITY-DUPLICATE` — duplicate document ID exists in one documentation graph.
@@ -94,7 +106,7 @@ Translation companion findings describe translation metadata/freshness only. The
 
 ## Fixture contract
 
-`fixtures/core-cases.yml` is normative test data for document-graph behavior. `fixtures/registry-cases.yml` is normative test data for registry cross-validation behavior.
+`fixtures/core-cases.yml` is normative test data for document-graph behavior. `fixtures/registry-cases.yml` is normative test data for registry cross-validation behavior. Document-body conformance is covered by executable validator tests and MAY later be promoted into a dedicated fixture format if cross-implementation portability requires it.
 
 Each fixture declares:
 
