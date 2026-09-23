@@ -264,7 +264,14 @@ document_types:
       review_cycle: P30D
       triggers: [behavior-changed, verification-path-changed, environment-changed, fixture-changed, access-model-changed]
     relations: {allowed: [validates, depends_on, supersedes, evidenced_by, related_to]}
-    validation: {severity_on_stale: error}
+    validation:
+      severity_on_stale: error
+      content:
+        require_nonempty_sections: true
+        required_markers:
+          - section: Target
+            any_of: ["http://", "https://", "Entry URL", "Base URL", "Route", "Screen", "Device", "Command"]
+            finding_code: PDM-CONTENT-TARGET-LOCATOR-MISSING
     repair: {strategies: [mark-stale, propose-update]}
 
   reporting.progress:
