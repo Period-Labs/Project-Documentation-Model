@@ -1,3 +1,4 @@
+from .content_validator import parse_markdown_document, validate_document_content, validate_document_file
 from .validator import (
     Finding,
     AuditResult,
@@ -10,4 +11,7 @@ __all__ = [
     "AuditResult",
     "audit_graph",
     "validate_registry",
+    "parse_markdown_document",
+    "validate_document_content",
+    "validate_document_file",
 ]
