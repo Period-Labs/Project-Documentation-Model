@@ -115,6 +115,7 @@ A conforming toolchain is expected to support:
 
 ```text
 pdm validate
+pdm validate <document.md> [<document.md> ...]
 pdm inspect <document>
 pdm list --type <type>
 pdm audit
