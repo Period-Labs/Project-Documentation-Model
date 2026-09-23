@@ -62,7 +62,41 @@
         "interpretation": {"type": "object", "required": ["normative", "precedence"], "additionalProperties": true},
         "update_policy": {"type": "object", "required": ["triggers", "review_cycle"], "additionalProperties": true},
         "relations": {"type": "object", "required": ["allowed"], "additionalProperties": true},
-        "validation": {"type": "object"},
+        "validation": {
+          "type": "object",
+          "properties": {
+            "severity_on_stale": {"type": "string"},
+            "content": {
+              "type": "object",
+              "properties": {
+                "require_nonempty_sections": {"type": "boolean"},
+                "required_markers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["section", "any_of"],
+                    "properties": {
+                      "section": {"type": "string", "minLength": 1},
+                      "any_of": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {"type": "string", "minLength": 1}
+                      },
+                      "finding_code": {
+                        "type": "string",
+                        "pattern": "^PDM-[A-Z0-9-]+$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": true
+        },
         "repair": {"type": "object"},
         "item_model": {"enum": ["managed"]},
         "item_lifecycle": {"type": "string"}
