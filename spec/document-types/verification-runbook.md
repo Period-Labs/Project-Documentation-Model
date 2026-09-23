@@ -238,6 +238,30 @@ A verification runbook is likely stale when any of the following changes:
 
 The registry update policy defines these as review triggers. A successful historical run does not prove that the current runbook remains executable.
 
+## Representative valid example
+
+A valid web acceptance runbook includes a complete PDM envelope plus every required section. Its `Target` identifies a usable locator, for example:
+
+- environment: staging;
+- base URL: `https://example.test/`;
+- entry URL: `https://example.test/checkout/`;
+- browser: current Chromium;
+- deployed revision: recorded commit SHA.
+
+The remaining required sections provide exact test data, ordered actions, observable expected results, retained evidence, cleanup/recovery, and terminal acceptance conditions. Secret values are referenced by credential name rather than copied into the document.
+
+## Representative invalid example
+
+The following characteristics make a verification runbook non-conforming:
+
+- `Target` says only "open the normal checkout screen" and gives no URL, route, screen identifier, device, or command;
+- `Test Data` says "use a suitable user" without identifying a fixture or deterministic creation procedure;
+- `Expected Results` is empty or states only "it should work";
+- cleanup for generated orders or externally billable actions is omitted;
+- a password or API token is embedded directly in the runbook.
+
+The current validator mechanically rejects missing/empty required sections and configured target-locator omissions. More semantic ambiguity such as "suitable user" remains reviewable content unless a future declarative rule is registered.
+
 ## Example skeleton
 
 A conforming project document can use this shape:
