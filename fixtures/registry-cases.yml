@@ -1,5 +1,5 @@
 pdm_version: "0.1"
-fixture_version: "0.1.0"
+fixture_version: "0.1.1"
 
 base_registry: registry/document-types.yml
 
@@ -49,6 +49,13 @@ cases:
     mutation:
       path: document_types.quality.test-plan.relations.allowed
       value: [validates, depends_on, supersedes, related_to, nonexistent]
+
+  - id: invalid-verification-runbook-relation-reference
+    expect: invalid
+    findings: [PDM-REGISTRY-RELATION-REFERENCE-MISSING]
+    mutation:
+      path: document_types.quality.verification-runbook.relations.allowed
+      value: [validates, depends_on, supersedes, evidenced_by, related_to, nonexistent]
 
   - id: invalid-inverse-relation
     expect: invalid
