@@ -210,7 +210,7 @@ if(![x.id,x.title,x.area,x.owner,x.next,x.audit,x.integration].join(' ').toLower
 count++;const tr=el('tr');cell(tr,x.priority);const title=cell(tr,x.id+' '+x.title);cell(tr,x.next_owner);
 cell(tr,states[x.state]||x.state);cell(tr,x.implementation);cell(tr,x.verification);cell(tr,x.audit);
 cell(tr,x.integration);cell(tr,x.approval||'未確認');cell(tr,x.release);cell(tr,x.next);
-const ref=(x.refs||[]).find(v=>/github\\.com\\/[^/]+\\/[^/]+\\/pull\\/[0-9]+/.test(v));
+const ref=(x.refs||[]).find(v=>v.startsWith('https://github.com/')&&v.includes('/pull/'));
 const gh=(data.facts||{})[ref]||{};const td=cell(tr,gh.pr_state?gh.pr_state+' / '+gh.ci:'NOT FETCHED');
 if(ref){const a=el('a',x.id);a.href=ref;a.target='_blank';a.rel='noopener noreferrer';title.replaceChildren(a);td.append(el('span',' '+(gh.head_sha||'').slice(0,8)));}
 body.append(tr);}
