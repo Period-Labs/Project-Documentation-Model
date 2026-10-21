@@ -7,6 +7,7 @@ import pathlib
 import yaml
 
 from .content_validator import validate_document_file
+from .progress import generate as generate_progress, parse_orders
 from .validator import ROOT, audit_graph, load_registry, validate_registry
 
 
@@ -66,6 +67,19 @@ def cmd_fixture(args):
     return 0
 
 
+def cmd_progress(args):
+    path = pathlib.Path(args.ledger).resolve()
+    if args.check:
+        orders = parse_orders(path.read_text(encoding="utf-8"))
+        print(json.dumps({"result": "valid", "work_orders": len(orders)}, ensure_ascii=False))
+        return 0
+    count = generate_progress(path, pathlib.Path(args.out).resolve(), github=args.github)
+    print(json.dumps({"result": "generated", "work_orders": count,
+                      "out": str(pathlib.Path(args.out).resolve()), "github": args.github},
+                     ensure_ascii=False))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pdm")
     parser.add_argument("--root", default=str(ROOT), help="PDM repository root")
@@ -80,6 +94,16 @@ def main(argv=None):
 
     fixture = subparsers.add_parser("fixture", help="run normative Core fixture cases")
     fixture.set_defaults(func=cmd_fixture)
+
+
+    progress = subparsers.add_parser(
+        "progress", help="render Work Order execution views from Markdown (read-only)"
+    )
+    progress.add_argument("ledger", help="Markdown Work Order ledger")
+    progress.add_argument("--out", default="build/work-orders", help="output folder (MD/HTML/JSON)")
+    progress.add_argument("--github", action="store_true", help="fetch current PR and CI via read-only GitHub API")
+    progress.add_argument("--check", action="store_true", help="validate ledger only")
+    progress.set_defaults(func=cmd_progress)
 
     args = parser.parse_args(argv)
     return args.func(args)
