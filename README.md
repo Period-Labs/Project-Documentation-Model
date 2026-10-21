@@ -109,6 +109,21 @@ JSON Schemaで表現できない次のような整合性もValidator / Auditor�
 - obsolete revisionを前提とした並行writeの拒否
 - Translation Companionの正本参照、path mirroring、translation drift
 
+## Operational Work Order progress (experimental projection)
+
+The deterministic, read-only `pdm progress` tool builds an HTML dashboard, a
+Markdown status table, and JSON from a project-maintained execution Work Order ledger.
+It optionally overlays live GitHub PR and CI facts without inferring audit approval,
+completion, intended branch integration, or deployment.
+
+```sh
+pdm progress fixtures/progress-work-orders.md --out build/work-orders
+GH_TOKEN=... pdm progress /path/to/work-orders.md --out build/work-orders --github
+```
+
+The editable Work Order ledger is an **operational input**, not the PDM Work Breakdown
+status authority. See [Work Order Progress Projection](spec/projections/work-order-progress.md).
+
 ## Planned implementation surface
 
 A conforming toolchain is expected to support:
