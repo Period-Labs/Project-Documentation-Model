@@ -27,6 +27,10 @@ PDMの存在理由と設計原則は `spec/why-and-principles.md` を最上位�
 - プロジェクト管理ツールやタスク管理を置き換えない
 - 独自の知識交換フォーマットを発明すること自体を目的にしない
 
+## 参考事例（非規範）
+
+- [Fanika: AIによる検証・監査・環境隔離の過剰厳密化を防ぐ、影響度に応じたリリース判断](references/case-studies/fanika-risk-proportional-ai-execution-20261024.md) — 既存の検証選択原則を、UI軽微不具合、テストVM、出金履歴移行の実例に適用する参考資料。PDM Coreの規範やスキーマは変更しない。
+
 ## Core concepts
 
 - `Document`
