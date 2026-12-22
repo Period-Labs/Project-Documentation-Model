@@ -59,6 +59,7 @@ PDMの仕様は、人間向けMarkdownと機械向け定義、適合性fixture�
 - `spec/verification-and-evidence.md` — verification intent、Static / Unit / Integration / Playwright / Human E2E の標準レイヤ、Procedure、runtime Evidenceのauthority境界とBacklogへのフィードバック
 - `spec/orchestrate-integration.md` — revision-aware context、health gating、並行executorの連携契約
 - `spec/migration/` — 既存情報をProject Documentation / Asideへ再構成するMigration Profile
+- [実装例：管理項目と外部の作業指示](spec/interop/work-orders.md) — 多対多の参照、改訂と再試行の区別
 - `spec/interop/open-knowledge-format.md` — Open Knowledge Format (OKF) とのinterchange / import / export互換性境界
 - `registry/document-types.yml` — 型、ライフサイクル、health、relationの機械判読可能なレジストリ
 - `schemas/document.schema.json` — 正本Document metadataとitem-scoped relationのJSON Schema
